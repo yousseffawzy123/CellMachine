@@ -1,0 +1,28 @@
+package model;
+
+public class Cell {
+    private CellType type;
+    private int x, y;
+    private int orientation;
+
+    public Cell(CellType type, int x, int y, int orientation) {
+        this.type = type;
+        this.x = x;
+        this.y = y;
+        this.orientation = orientation;
+    }
+    //getters&setters
+    public CellType getType() { return type; }
+    public int getX() { return x; }
+    public int getY() { return y; }
+    public int getOrientation() { return orientation; }
+
+    public void rotate() { 
+        orientation = (orientation + 90) % 360; 
+    }
+
+    //check si une cellule peut etre déplacée
+    public boolean isMovable() {
+        return type == CellType.MOVE || type == CellType.PUSH || type == CellType.SLIDE;
+    }
+}
