@@ -1,14 +1,65 @@
 package model;
 
 public enum CellType {
-    ENEMY,        //cellule ennemie (doit être détruite)
-    TRASH,        //cellule qui supprime d'autres cellules
-    WALL,         //mur, immobile
-    DIRECTIONAL,  //déplaçable vers la droite uniquement
-    SLIDE,        //déplaçable horizontalement uniquement
-    PUSH,         //déplaçable dans toutes les directions
-    MOVE,         //cellule mobile (se déplace seule)
-    SPINNER_DIRECT,  //fait tourner d'autres cellules dans un sens
-    SPINNER_INDIRECT, //fait tourner dans l'autre sens
-    GENERATOR     //génère une nouvelle cellule à côté d'elle
+    ENEMY {
+        public void action(Cell a){
+            Cell[] t=board.getCellAdjacente(a);
+            for(int i=0;i<t.length;i++){
+                if (t[i].type!=null){
+                    a.supprimer();
+                }
+            }
+        }
+    },        //cellule ennemie (doit être détruite)
+    TRASH {
+        @Override
+        public void action(Cell a){}
+    },        //cellule qui supprime d'autres cellules
+    WALL{
+        @Override
+        public void action(Cell a){}
+    },         //mur, immobile
+    DIRECTIONAL{
+        @Override
+        public void action(Cell a){}
+    },  //déplaçable vers la droite uniquement
+    SLIDE {
+        @Override
+        public void action(Cell a){}
+    },        //déplaçable horizontalement uniquement
+    PUSH {
+        @Override
+        public void action(Cell a){}
+
+    },         //déplaçable dans toutes les directions
+    MOVE {
+        @Override
+        public void action(Cell a){}
+
+    },       //cellule mobile (se déplace seule)
+    SPINNER_DIRECT {
+        @Override
+        public void action(Cell a){
+            Cell[] t = board.getCellAdjacente(a);
+            for(int i=0;i<t.length;i++){
+                t[i].rotateDirect();
+            }
+        }
+    }, //fait tourner d'autres cellules dans un sens
+        
+    SPINNER_INDIRECT {
+        @Override
+        public void action(Cell a){
+            Cell[] t = board.getCellAdjacente(a);
+            for (int i=0;i<t.length;i++){
+                t[i].rotateIndirect();
+            }
+        }
+    }, //fait tourner dans l'autre sens
+    GENERATOR {
+        @Override
+        public void action(Cell a){}
+    };    //génère une nouvelle cellule à côté d'elle
+
+    public abstract void action(Cell a);
 }
