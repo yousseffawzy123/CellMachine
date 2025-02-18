@@ -29,11 +29,11 @@ public class Cell {
     public boolean isMovable() {
         return type == CellType.MOVE || type == CellType.PUSH || type == CellType.SLIDE;
     }
-
+    //Executer l'action d'une cellule
     public void executerAction(){
         type.action(this);
     }
-
+    //supprimer une cellule
     public void supprimer(){
         this.type=null;
     }
