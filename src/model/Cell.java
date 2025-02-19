@@ -18,7 +18,7 @@ public class Cell {
     public int getX() { return x; }
     public int getY() { return y; }
     public int getOrientation() { return orientation; }
-    public grid getBoard() {return board;}
+    public Grid getBoard() {return board;}
 
     public void rotateDirect() { 
         orientation = (orientation + 90) % 360; 
