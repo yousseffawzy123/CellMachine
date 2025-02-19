@@ -3,11 +3,7 @@ package model;
 public enum CellType {
     ENEMY {
         public void action(Cell a){
-<<<<<<< HEAD
-            Cell[] t=board.getCellAdjacente(a);
-=======
             Cell[] t=a.getBoard().getCellAdjacente(a);
->>>>>>> bba5cce (ajout du comportement de trash)
             for(int i=0;i<t.length;i++){
                 if (t[i].type!=null){
                     a.supprimer();
@@ -17,9 +13,6 @@ public enum CellType {
     },        //cellule ennemie (doit être détruite)
     TRASH {
         @Override
-<<<<<<< HEAD
-        public void action(Cell a){}
-=======
         public void action(Cell a){
             cell[] t = a.getBoard().getCellAdjacente(a);
             for (int i =0;i<t.length;i++){
@@ -28,7 +21,6 @@ public enum CellType {
                 }
             } 
         }
->>>>>>> bba5cce (ajout du comportement de trash)
     },        //cellule qui supprime d'autres cellules
     WALL{
         @Override
@@ -55,11 +47,7 @@ public enum CellType {
     SPINNER_DIRECT {
         @Override
         public void action(Cell a){
-<<<<<<< HEAD
-            Cell[] t = board.getCellAdjacente(a);
-=======
             Cell[] t = a.getBoard().getCellAdjacente(a);
->>>>>>> bba5cce (ajout du comportement de trash)
             for(int i=0;i<t.length;i++){
                 t[i].rotateDirect();
             }
@@ -69,11 +57,7 @@ public enum CellType {
     SPINNER_INDIRECT {
         @Override
         public void action(Cell a){
-<<<<<<< HEAD
-            Cell[] t = board.getCellAdjacente(a);
-=======
             Cell[] t =a.getBoard().getCellAdjacente(a);
->>>>>>> bba5cce (ajout du comportement de trash)
             for (int i=0;i<t.length;i++){
                 t[i].rotateIndirect();
             }
