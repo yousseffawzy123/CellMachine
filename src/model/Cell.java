@@ -20,10 +20,6 @@ public class Cell {
     public int getOrientation() { return orientation; }
     public grid getBoard() {return board;}
 
-<<<<<<< HEAD
-=======
-
->>>>>>> bba5cce (ajout du comportement de trash)
     public void rotateDirect() { 
         orientation = (orientation + 90) % 360; 
     }
@@ -42,13 +38,9 @@ public class Cell {
     }
     //supprimer une cellule
     public void supprimer(){
-<<<<<<< HEAD
-        this.type=null;
-=======
         if (board != null) {
             board.removeCell(x,y);
         }
->>>>>>> bba5cce (ajout du comportement de trash)
     }
     
 }
