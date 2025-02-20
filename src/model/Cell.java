@@ -4,18 +4,21 @@ public class Cell {
     public CellType type;
     private int x, y;
     private int orientation;
+    private Grid board;
 
-    public Cell(CellType type, int x, int y, int orientation) {
+    public Cell(CellType type, int x, int y, int orientation,Grid board) {
         this.type = type;
         this.x = x;
         this.y = y;
         this.orientation = orientation;
+        this.board = board;
     }
     //getters&setters
     public CellType getType() { return type; }
     public int getX() { return x; }
     public int getY() { return y; }
     public int getOrientation() { return orientation; }
+    public Grid getBoard() { return board; };
 
     public void rotateDirect() { 
         orientation = (orientation + 90) % 360; 

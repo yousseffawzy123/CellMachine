@@ -3,6 +3,7 @@ package model;
 public enum CellType {
     ENEMY {
         public void action(Cell a){
+            Grid board = a.getBoard();
             Cell[] t=board.getCellAdjacente(a);
             for(int i=0;i<t.length;i++){
                 if (t[i].type!=null){
@@ -40,6 +41,7 @@ public enum CellType {
     SPINNER_DIRECT {
         @Override
         public void action(Cell a){
+            Grid board = a.getBoard();
             Cell[] t = board.getCellAdjacente(a);
             for(int i=0;i<t.length;i++){
                 t[i].rotateDirect();
@@ -50,6 +52,7 @@ public enum CellType {
     SPINNER_INDIRECT {
         @Override
         public void action(Cell a){
+            Grid board=a.getBoard();
             Cell[] t = board.getCellAdjacente(a);
             for (int i=0;i<t.length;i++){
                 t[i].rotateIndirect();
