@@ -49,10 +49,20 @@ public enum CellType {
     PUSH {
         @Override
         public void action(Cell a) {
-            a.move(1, 0);
-            a.move(-1, 0);
-            a.move(0, 1);
-            a.move(0, -1);
+        }
+    },
+
+    PUSH_LEFT {
+        @Override
+        public void action(Cell a) {
+            a.move(-1, 0); // Se déplace vers la gauche
+        }
+    },
+    
+    PUSH_RIGHT {
+        @Override
+        public void action(Cell a) {
+            a.move(1, 0); // Se déplace vers la droite
         }
     },
 
@@ -90,10 +100,14 @@ public enum CellType {
     GENERATOR {
         @Override
         public void action(Cell a) {
+            //récupère la cellule situé à gauche (x-1 )
             Cell leftCell = a.getBoard().getCell(a.getX() - 1, a.getY());
+            // vérifie si une cellule est présente à gauche 
             if (leftCell != null) {
-                int newX = a.getX() + 1;
+                int newX = a.getX() + 1; //position ou générer la nouvelle cellule 
+                // vérifier que l'emplacement à droite est vide et dans les limites
                 if (a.getBoard().isValidPosition(newX, a.getY()) && a.getBoard().getCell(newX, a.getY()) == null) {
+                    // ajouter une copie de la cellule de gauche à droite
                     a.getBoard().addCell(new Cell(leftCell.getType(), newX, a.getY(), leftCell.getOrientation(), a.getBoard()), newX, a.getY());
                 }
             }

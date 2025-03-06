@@ -15,7 +15,8 @@ public class Game {
     }
 
     private void executeCycle() {
-        //À implémentater (des règles : déplacement, rotation, destruction, ect..)
+        grid.processHorizontalMovements();
+        grid.processVerticalMovements();
     }
 
     private boolean isGameOver() {
