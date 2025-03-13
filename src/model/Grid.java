@@ -163,5 +163,43 @@ public class Grid {
             }
         }
     }
+
+    //l'algorithme de Spinner 
+    public void processSpinners() {
+        for (int x = 0; x < board.length; x++) {
+            for (int y = 0; y < board[0].length; y++) {
+                Cell cell = board[x][y];
+                
+                //vérifier que la cellule n'est pas un spinner lui-même
+                if (cell != null && cell.getType() != CellType.SPINNER_DIRECT && cell.getType() != CellType.SPINNER_INDIRECT) {
+                    
+                    //récupérer les cellules adjacentes
+                    Cell[] adjacentCells = getCellAdjacente(cell);
+                    int directCount = 0;
+                    int indirectCount = 0;
+    
+                    //compter les spinners directs et indirects autour de la cellule
+                    for (Cell adj : adjacentCells) {
+                        if (adj != null) {
+                            if (adj.getType() == CellType.SPINNER_DIRECT) {
+                                directCount++;
+                            } else if (adj.getType() == CellType.SPINNER_INDIRECT) {
+                                indirectCount++;
+                            }
+                        }
+                    }
+    
+                    //calcul de l'effet du spinner
+                    int totalSpinners = directCount + indirectCount;
+                    if (totalSpinners == 1 || totalSpinners == 3) {
+                        cell.rotate(indirectCount > directCount ? -90 : 90);
+                    } else if (totalSpinners == 2) {
+                        cell.rotate(180);
+                    }
+                    //si 4 spinners, aucune rotation
+                }
+            }
+        }
+    }
     
 }

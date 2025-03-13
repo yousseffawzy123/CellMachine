@@ -15,6 +15,7 @@ public class Game {
     }
 
     private void executeCycle() {
+        grid.processSpinners(); //appliquer les rotations des spinners
         grid.processMovements(Axes.HORIZONTAL);  //gestion des déplacements horizontaux
         grid.processMovements(Axes.VERTICAL);  //gestion des déplacements verticaux
     }
