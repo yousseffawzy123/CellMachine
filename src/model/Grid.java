@@ -51,11 +51,14 @@ public class Grid {
     }
 
     public void moveCell(int x, int y, int newX, int newY) {
-        if (isValidPosition(newX, newY) && board[x][y] != null && board[x][y].isMovable()) {
+        if (isValidPosition(newX, newY) && board[x][y] != null) {
             board[newX][newY] = board[x][y];
             board[x][y] = null;
+            board[newX][newY].setX(newX);
+            board[newX][newY].setY(newY);
         }
     }
+    
 
     public void display() {
         for (int i = 0; i < board.length; i++) {

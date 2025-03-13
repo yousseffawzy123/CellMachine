@@ -9,6 +9,8 @@ public class CellMachineUI extends JFrame {
     private CardLayout cardLayout;
     private JPanel mainPanel;
     private Grid grid;
+    private Cell selectedCell = null;
+    private int originalX, originalY;
 
     // Map pour stocker les images des cellules
     private Map<CellType, Image> cellImages;
@@ -57,6 +59,46 @@ public class CellMachineUI extends JFrame {
         // Ajouter le mainPanel à la fenêtre
         add(mainPanel);
         cardLayout.show(mainPanel, "Menu"); // Afficher l'écran du menu au début
+
+        gamePanel.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mousePressed(java.awt.event.MouseEvent e) {
+                int cellX = e.getX() / 50;  // Convert pixel to grid coordinates
+                int cellY = e.getY() / 50;
+        
+                selectedCell = grid.getCell(cellX, cellY);
+                if (selectedCell != null) {
+                    originalX = cellX;
+                    originalY = cellY;
+                }
+            }
+        });
+
+        gamePanel.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
+            @Override
+            public void mouseDragged(java.awt.event.MouseEvent e) {
+                if (selectedCell != null) {
+                    int newX = e.getX() / 50;
+                    int newY = e.getY() / 50;
+        
+                    if (grid.isValidPosition(newX, newY) && grid.getCell(newX, newY) == null) {
+                        grid.moveCell(originalX, originalY, newX, newY);
+                        originalX = newX; // Update original position for smooth dragging
+                        originalY = newY;
+                        repaint();
+                    }
+                }
+            }
+        });
+        
+        gamePanel.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseReleased(java.awt.event.MouseEvent e) {
+                selectedCell = null;  // Clear selection
+            }
+        });
+        
+        
     }
     public Grid getGrid() {
     return grid;
@@ -66,12 +108,20 @@ public class CellMachineUI extends JFrame {
     // Charger les images des cellules
     private void loadCellImages() {
         cellImages = new HashMap<>();
-        
-        // Remplacer les chemins par le chemin correct où se trouvent tes images
-        cellImages.put(CellType.MOVE, new ImageIcon("Images/mover.png").getImage());
-        cellImages.put(CellType.SPINNER_DIRECT, new ImageIcon("Images/spinner.png").getImage());
-        cellImages.put(CellType.PUSH_RIGHT , new ImageIcon("Images/push.png").getImage());
-        
+    
+        cellImages.put(CellType.MOVE, loadImage("/Images/mover.png"));
+        cellImages.put(CellType.SPINNER_DIRECT, loadImage("/Images/spinner.png"));
+        cellImages.put(CellType.PUSH_RIGHT, loadImage("/Images/push.png"));
+    }
+    
+    private Image loadImage(String filePath) {
+        java.net.URL imgURL = getClass().getResource(filePath);
+        if (imgURL != null) {
+            return new ImageIcon(imgURL).getImage();
+        } else {
+            System.err.println("Image not found: " + filePath);
+            return null;
+        }
     }
 
     // Méthode pour dessiner la grille avec les images

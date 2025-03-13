@@ -14,6 +14,7 @@ public class Cell {
         this.orientation = orientation;
         this.grid = grid;
     }
+
     //getters&setters
     public CellType getType() { return type; }
     public int getX() { return x; }
@@ -51,4 +52,13 @@ public class Cell {
     public boolean isMovable() {
         return type == CellType.MOVE || type == CellType.PUSH || type == CellType.SLIDE;
     }
+
+    public void setX(int x) {
+        this.x = x;
+    }
+    
+    public void setY(int y) {
+        this.y = y;
+    }
+    
 }
