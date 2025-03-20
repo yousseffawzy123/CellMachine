@@ -27,3 +27,12 @@ Création des types PUSH_LEFT (<) et PUSH_RIGHT (>) pour représenter les pusher
     - moveHorizontalSegment() : Déplace les cellules selon les règles définies.
     - processVerticalMovements() : Applique l’algorithme pour le déplacement vertical.
     - moveVerticalSegment() : Déplace les cellules verticalement.
+
+
+Rapport 13/03/2025 : 
+
+1) Said : - Ajout de l'enum Axes + mise à jour Grid 
+        - Implémentation de l'algorithme Spinner
+2) Youssef + Sofienne + Mohamed : - On a commencé l'implémentation graphique
+                                  - Déplacement des cellules sur le Grid 
+        
