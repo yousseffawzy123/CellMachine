@@ -1,7 +1,7 @@
 package model;
 
 public class Cell {
-    private CellType type;
+    public CellType type;
     private int x, y;
     private int orientation;
     private Grid grid;
@@ -47,8 +47,21 @@ public class Cell {
         orientation = (orientation + angle) % 360; 
     }
 
+    public void rotateIndirect() {
+        orientation = (orientation - 90) % 360;
+    }
+
     //check si une cellule peut etre déplacée
     public boolean isMovable() {
         return type == CellType.MOVE || type == CellType.PUSH || type == CellType.SLIDE;
     }
+    //Executer l'action d'une cellule
+    public void executerAction(){
+        type.action(this);
+    }
+    //supprimer une cellule
+    public void supprimer(){
+        this.type=null;
+    }
+    
 }

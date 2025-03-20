@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public class Grid {
-    private Cell[][] board; //grille 2D
+    public Cell[][] board; //grille 2D
 
     public Grid(int width, int height) {
         board = new Cell[width][height];
@@ -48,6 +48,15 @@ public class Grid {
         if (isValidPosition(x, y) && board[x][y] == null) {
             board[x][y] = cell;
         }
+    }
+
+    public Cell[] getCellAdjacente(Cell a){
+        Cell[] t=new Cell[4];
+        t[0]=board[a.getX()][a.getY()+1]; //Droite
+        t[1]=board[a.getX()][a.getY()-1]; //Gauche
+        t[2]=board[a.getX()-1][a.getY()]; //Haut
+        t[3]=board[a.getX()+1][a.getY()]; //Bas
+        return t;
     }
 
     public void moveCell(int x, int y, int newX, int newY) {
