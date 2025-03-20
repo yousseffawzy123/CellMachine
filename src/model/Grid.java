@@ -50,42 +50,6 @@ public class Grid {
         }
     }
 
-    public Cell getCell(int x , int y ){
-        if(isValidPosition(x, y)){
-            return board[x][y];
-        }
-        return null;
-    }
-
-    public void removeCell(int x , int y ){
-        if(isValidPosition(x,y)){
-            board[x][y] = null;
-        }
-    }
-
-    /** Retourne un tableau contenant les cellules adjacentes à une cellule donnée */
-    public Cell[] getCellAdjacente(Cell a) {
-        Cell[] t = new Cell[4];
-        int x = a.getX();
-        int y = a.getY();
-    
-        // Vérifier les positions valides avant d'accéder à la grille
-        t[0] = isValidPosition(x + 1, y) ? board[x + 1][y] : null; // Droite ➡
-        t[1] = isValidPosition(x - 1, y) ? board[x - 1][y] : null; // Gauche ⬅
-        t[2] = isValidPosition(x, y - 1) ? board[x][y - 1] : null; // Haut ⬆
-        t[3] = isValidPosition(x, y + 1) ? board[x][y + 1] : null; // Bas ⬇
-    
-        return t;
-    }
-    
-    
-
-    public void addCell(Cell cell, int x, int y) {
-        if (isValidPosition(x, y) && board[x][y] == null) {
-            board[x][y] = cell;
-        }
-    }
-
  
     public void moveCell(int x, int y, int newX, int newY) {
         if (isValidPosition(newX, newY) && board[x][y] != null && board[x][y].isMovable()) {
@@ -236,6 +200,51 @@ public class Grid {
                     //si 4 spinners, aucune rotation
                 }
             }
+        }
+    }
+
+    //Generateur
+
+    public Cell[] getSegmentDroit(Cell a){
+        Cell cellDroite = a.getBoard().getCellAdjacente(a)[0];//On recupere la cellule à droite
+        int taille = 0; //compteur taille du segment droit
+        while(cellDroite!=null){
+            taille+=1;
+            cellDroite=cellDroite.getBoard().getCellAdjacente(cellDroite)[0];//On passe a la cellule suivante
+        }
+        cellDroite = a.getBoard().getCellAdjacente(a)[0];//On se remet à la première cellule
+        Cell[] segmentDroit=new Cell[taille];
+        for(int i=0;i<taille;i++){
+            segmentDroit[i]=cellDroite;
+            cellDroite=cellDroite.getBoard().getCellAdjacente(cellDroite)[0];
+        }
+        return segmentDroit;
+    }
+
+    public boolean segmentIsMovable(Cell[] segment){
+        for(int i=0;i<segment.length;i++){
+            if ((segment[i].isMovable()) || (segment[i].getType()==CellType.DIRECTIONAL)&&(segment[i].getOrientation()==90)){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void deplacerSegment(Cell[] segment){
+        for(int i=segment.length-1;i>=0;i--){
+            segment[i].move(1,0); //On se decale de 1 vers la droite en partant de la fin du segment (A FAIRE POUR CHAQUE SENS AVEC ENUM AXES)
+        }
+    }
+
+
+    public void generationCell(Cell a){
+        Grid b = a.getBoard();
+        Cell[] segmentDroit=b.getSegmentDroit(a);
+        Cell cellGauche=b.getCellAdjacente(a)[1];
+        if (segmentIsMovable(segmentDroit)){
+            b.deplacerSegment(segmentDroit);
+            b.addCell(new Cell(cellGauche.getType(), a.getX()+1, a.getY(), cellGauche.getOrientation(), a.getBoard()), a.getX()+1, a.getY());//On rajoute la cellule de gauche a droite du generateur
+
         }
     }
     
