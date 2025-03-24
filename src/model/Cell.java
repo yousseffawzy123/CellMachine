@@ -53,8 +53,11 @@ public class Cell {
 
     //check si une cellule peut etre déplacée
     public boolean isMovable() {
-        return type == CellType.MOVE || type == CellType.PUSH || type == CellType.SLIDE;
+        return type == CellType.MOVE || type == CellType.PUSH || type == CellType.PUSH_RIGHT || type == CellType.PUSH_LEFT 
+        || type == CellType.SLIDE || type == CellType.DIRECTIONAL || type == CellType.GENERATOR 
+        || type == CellType.SPINNER_DIRECT;
     }
+    
     //Executer l'action d'une cellule
     public void executerAction(){
         type.action(this);
