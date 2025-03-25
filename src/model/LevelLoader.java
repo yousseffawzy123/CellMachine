@@ -18,6 +18,7 @@ public class LevelLoader {
 
                 ui.repaint(); // Redessiner la fenêtre après ajout des cellules
                 ui.setVisible(true);
+                ui.startGame();
                 
                 System.out.println("UI lancée avec succès !");
             } catch (Exception e) {

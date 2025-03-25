@@ -33,7 +33,7 @@ public class CellMachineUI extends JFrame {
         } else {
             System.out.println("Test image loaded successfully: mover.png");
         }
-        // Example: Adding Cells to the Grid
+
         grid.addCell(new Cell(CellType.MOVE, 2, 2, 0, grid), 2, 2);
         grid.addCell(new Cell(CellType.SPINNER_DIRECT, 4, 4, 0, grid), 4, 4);
         grid.addCell(new Cell(CellType.PUSH_RIGHT, 6, 6, 0, grid), 6, 6);
@@ -53,7 +53,7 @@ public class CellMachineUI extends JFrame {
         JButton playButton = new JButton("Play");
         JButton quitButton = new JButton("Quit");
 
-        playButton.addActionListener(e -> startGame());
+        playButton.addActionListener(e -> afficherSelectionNiveau());
         quitButton.addActionListener(e -> System.exit(0));
 
         menuPanel.add(playButton);
@@ -80,7 +80,7 @@ public class CellMachineUI extends JFrame {
         gamePanel.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mousePressed(java.awt.event.MouseEvent e) {
-                int cellX = e.getX() / 50;  // Convert pixel to grid coordinates
+                int cellX = e.getX() / 50; 
                 int cellY = e.getY() / 50;
         
                 selectedCell = grid.getCell(cellX, cellY);
@@ -100,7 +100,7 @@ public class CellMachineUI extends JFrame {
         
                     if (grid.isValidPosition(newX, newY) && grid.getCell(newX, newY) == null) {
                         grid.moveCell(originalX, originalY, newX, newY);
-                        originalX = newX; // Update original position for smooth dragging
+                        originalX = newX;
                         originalY = newY;
                         repaint();
                     }
@@ -111,7 +111,7 @@ public class CellMachineUI extends JFrame {
         gamePanel.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseReleased(java.awt.event.MouseEvent e) {
-                selectedCell = null;  // Clear selection
+                selectedCell = null;
             }
         });
 
@@ -120,7 +120,52 @@ public class CellMachineUI extends JFrame {
     }
     public Grid getGrid() {
     return grid;
-}
+    }
+
+    // Methode qui affiche les bouttons pour selectioner les niveaux
+    private void afficherSelectionNiveau() {
+        mainPanel.removeAll(); 
+        JPanel levelPanel = new JPanel(null);
+        levelPanel.setPreferredSize(new Dimension(800, 600));
+    
+        // Creer 5 bouttons pour 5 niveaux
+        for (int i = 1; i <= 5; i++) {
+            JButton boutonNiveau = new JButton("Niveau " + i);
+            int numeroNiveau = i;
+            boutonNiveau.addActionListener(e -> chargerNiveau(numeroNiveau));
+            levelPanel.add(boutonNiveau);
+        }
+    
+        mainPanel.add(levelPanel, "Levels");
+        cardLayout.show(mainPanel, "Levels");
+        mainPanel.revalidate();
+        mainPanel.repaint();
+    }
+    
+    // Methode pour charger les niveaux apres avoir appuyer sur un boutton
+    private void chargerNiveau(int numeroNiveau) {
+        mainPanel.removeAll();
+        JPanel gamePanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                drawGrid(g); 
+            }
+        };
+        gamePanel.setPreferredSize(new Dimension(800, 600));
+    
+        mainPanel.add(gamePanel, "Game");
+        cardLayout.show(mainPanel, "Game");
+        mainPanel.revalidate();
+        mainPanel.repaint();
+    }
+    
+    
+    
+    
+    
+    
+
 
 
     // Charger les images des cellules
@@ -135,7 +180,7 @@ public class CellMachineUI extends JFrame {
     
     private Image loadImage(String path) {
         try {
-            File imageFile = new File("src/" + path);  // Adjusted path with "src/"
+            File imageFile = new File("src/" + path);
             
             System.out.println("Trying to load image from: " + imageFile.getAbsolutePath());
     
@@ -182,9 +227,14 @@ public class CellMachineUI extends JFrame {
     
 
     public void startGame() {
-        cardLayout.show(mainPanel, "Game");  // Afficher l'écran du jeu
-        repaint();  // Redessiner la fenêtre
+        cardLayout.show(mainPanel, "Game");
+        mainPanel.revalidate();
+        mainPanel.repaint();
+        repaint();
     }
+    
+    
+
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -193,5 +243,7 @@ public class CellMachineUI extends JFrame {
             System.out.println("UI Launched Successfully");
         });
     }
+
+
     
 }

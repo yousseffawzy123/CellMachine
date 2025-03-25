@@ -26,8 +26,8 @@ public class Game {
     }
 
     public static void main(String[] args) {
-        Game game = new Game(10, 10);  // Create a 10x10 grid
-        game.startExecutionPhase();     // Start the game logic simulation phase
+        Game game = new Game(10, 10);  
+        game.startExecutionPhase();
         System.out.println("Simulation Phase Started");
     }
     
