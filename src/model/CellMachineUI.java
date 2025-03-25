@@ -131,6 +131,7 @@ public class CellMachineUI extends JFrame {
         // Creer 5 bouttons pour 5 niveaux
         for (int i = 1; i <= 5; i++) {
             JButton boutonNiveau = new JButton("Niveau " + i);
+            boutonNiveau.setBounds(100 + (i - 1) * 120, 250, 80, 30);
             int numeroNiveau = i;
             boutonNiveau.addActionListener(e -> chargerNiveau(numeroNiveau));
             levelPanel.add(boutonNiveau);
