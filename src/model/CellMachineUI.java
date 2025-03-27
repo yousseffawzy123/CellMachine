@@ -33,10 +33,6 @@ public class CellMachineUI extends JFrame {
         } else {
             System.out.println("Test image loaded successfully: mover.png");
         }
-
-        grid.addCell(new Cell(CellType.MOVE, 2, 2, 0, grid), 2, 2);
-        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 4, 4, 0, grid), 4, 4);
-        grid.addCell(new Cell(CellType.PUSH_RIGHT, 6, 6, 0, grid), 6, 6);
         
 
 
@@ -130,10 +126,10 @@ public class CellMachineUI extends JFrame {
     
         // Creer 5 bouttons pour 5 niveaux
         for (int i = 1; i <= 5; i++) {
-            JButton boutonNiveau = new JButton("Niveau " + i);
+            int numeroNiveau = i; //valeur qui va etre passer en argument
+            JButton boutonNiveau = new JButton("Niv " + i);
             boutonNiveau.setBounds(100 + (i - 1) * 120, 250, 80, 30);
-            int numeroNiveau = i;
-            boutonNiveau.addActionListener(e -> LevelLoader.main(null));
+            boutonNiveau.addActionListener(e -> LevelLoader.loadLevel(numeroNiveau)); //boutton qui fait appel a la class LevelLoader
             levelPanel.add(boutonNiveau);
         }
     
