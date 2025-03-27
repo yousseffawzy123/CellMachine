@@ -133,7 +133,7 @@ public class CellMachineUI extends JFrame {
             JButton boutonNiveau = new JButton("Niveau " + i);
             boutonNiveau.setBounds(100 + (i - 1) * 120, 250, 80, 30);
             int numeroNiveau = i;
-            boutonNiveau.addActionListener(e -> chargerNiveau(numeroNiveau));
+            boutonNiveau.addActionListener(e -> LevelLoader.main(null));
             levelPanel.add(boutonNiveau);
         }
     
@@ -142,32 +142,6 @@ public class CellMachineUI extends JFrame {
         mainPanel.revalidate();
         mainPanel.repaint();
     }
-    
-    // Methode pour charger les niveaux apres avoir appuyer sur un boutton
-    private void chargerNiveau(int numeroNiveau) {
-        mainPanel.removeAll();
-        JPanel gamePanel = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                drawGrid(g); 
-            }
-        };
-        gamePanel.setPreferredSize(new Dimension(800, 600));
-    
-        mainPanel.add(gamePanel, "Game");
-        cardLayout.show(mainPanel, "Game");
-        mainPanel.revalidate();
-        mainPanel.repaint();
-    }
-    
-    
-    
-    
-    
-    
-
-
 
     // Charger les images des cellules
     private void loadCellImages() {
