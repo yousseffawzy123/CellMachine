@@ -93,41 +93,22 @@ public class CellMachineUI extends JFrame {
                 if (selectedCell != null) {
                     int newX = e.getX() / 50;
                     int newY = e.getY() / 50;
-        
-                    if (grid.isValidPosition(newX, newY) && grid.getCell(newX, newY) == null && grid.ZoneJoueur(selectedCell)) {
-                        grid.moveCell(originalX, originalY, newX, newY);
-                        originalX = newX;
-                        originalY = newY;
-                        repaint();
+                    //condition pour verifier que la cellule est dans ZoneJoueur
+                    if (grid.isValidPosition(newX, newY) && grid.getCell(newX, newY) == null) {
+                        if (newX >= grid.ZoneJoueurXdebut && newX <= grid.ZoneJoueurXfin &&
+                            newY >= grid.ZoneJoueurYdebut && newY <= grid.ZoneJoueurYfin && grid.ZoneJoueur(selectedCell) == true) {
+                            grid.moveCell(originalX, originalY, newX, newY);
+                            originalX = newX;
+                            originalY = newY;
+                            repaint();
+                        }
                     }
                 }
             }
         });
-        
-        gamePanel.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseReleased(java.awt.event.MouseEvent e) {
-                if (selectedCell != null) {
-                    int newX = e.getX() / 50;
-                    int newY = e.getY() / 50;
-                    if (grid.isValidPosition(newX, newY) && grid.getCell(newX, newY) == null && grid.ZoneJoueur(selectedCell)) {
-                        grid.moveCell(originalX, originalY, newX, newY);
-                        originalX = newX;
-                        originalY = newY;
-                        repaint();
-                    } else {
-                        grid.addCell(selectedCell, originalX, originalY);
-                    }
-                }
-                selectedCell = null;
-                repaint();
-            }
-        });
-        
+        }
 
-        
-        
-    }
+
     public Grid getGrid() {
         return grid;
     }
