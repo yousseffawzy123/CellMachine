@@ -3,32 +3,75 @@ package model;
 import javax.swing.SwingUtilities;
 
 public class LevelLoader {
-    public static void loadLevel(int levelNumber) {  // Changed from main to loadLevel(int)
-        System.out.println("Chargement du Niveau " + levelNumber + "...");
-        
+
+    public static void loadLevel(int levelNumber) {  
+        System.out.println("Chargement du Niveau: " + levelNumber);
+
         SwingUtilities.invokeLater(() -> {
             try {
                 CellMachineUI ui = new CellMachineUI();
-                Grid grid = ui.getGrid();
-                if (levelNumber == 1 || levelNumber == 2) {
-                    grid.addCell(new Cell(CellType.PUSH_RIGHT, 5, 5, 0, grid), 2, 5);
-                    grid.addCell(new Cell(CellType.SPINNER_DIRECT, 7, 2, 0, grid), 7, 2);
-                    grid.addCell(new Cell(CellType.MOVE, 2, 4, 0, grid), 2, 4);
-                } else if(levelNumber == 3 || levelNumber == 4 || levelNumber == 5) {
-                    grid.addCell(new Cell(CellType.PUSH_RIGHT, 3, 5, 0, grid), 3, 5);
-                    grid.addCell(new Cell(CellType.SPINNER_DIRECT, 9, 2, 0, grid), 8, 2);
-                    grid.addCell(new Cell(CellType.MOVE, 1, 4, 0, grid), 1, 4);
-                }
 
+                switch (levelNumber) {
+                    case 1 -> Niveau1(ui);
+                    case 2 -> Niveau2(ui);
+                    case 3 -> Niveau3(ui);
+                    case 4 -> Niveau4(ui);
+                    case 5 -> Niveau5(ui);
+                }
                 ui.repaint();
                 ui.setVisible(true);
                 ui.startGame();
-                
-                System.out.println("Niveau " + levelNumber + " chargé avec succès !");
+
+                System.out.println("Niveau " + levelNumber + " charge avec succes");
             } catch (Exception e) {
-                System.err.println("Erreur lors du chargement du niveau : " + e.getMessage());
+                System.err.println("Erreur lors du chargement du niveau: " + e.getMessage());
                 e.printStackTrace();
             }
         });
+    }
+
+    // Methode pour charger le Niveau 1
+    private static void Niveau1(CellMachineUI ui) {
+        Grid grid = new Grid(10, 10); 
+        ui.setGrid(grid);
+        grid.addCell(new Cell(CellType.PUSH_RIGHT, 5, 5, 0, grid), 2, 5);
+        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 7, 2, 0, grid), 7, 2);
+        grid.addCell(new Cell(CellType.MOVE, 2, 4, 0, grid), 2, 4);
+    }
+
+    // Methode pour charger le Niveau 2
+    private static void Niveau2(CellMachineUI ui) {
+        Grid grid = new Grid(9, 9);  
+        ui.setGrid(grid);
+        grid.addCell(new Cell(CellType.PUSH_RIGHT, 3, 5, 0, grid), 3, 5);
+        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 8, 2, 0, grid), 8, 2);
+        grid.addCell(new Cell(CellType.MOVE, 1, 4, 0, grid), 1, 4);
+    }
+
+    // Methode pour charger le Niveau 3
+    private static void Niveau3(CellMachineUI ui) {
+        Grid grid = new Grid(13, 13); 
+        ui.setGrid(grid);
+        grid.addCell(new Cell(CellType.PUSH_RIGHT, 4, 4, 0, grid), 4, 4);
+        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 7, 7, 0, grid), 7, 7);
+        grid.addCell(new Cell(CellType.MOVE, 3, 3, 0, grid), 3, 3);
+    }
+
+    // Methode pour charger le Niveau 4
+    private static void Niveau4(CellMachineUI ui) {
+        Grid grid = new Grid(8, 8); 
+        ui.setGrid(grid);
+        grid.addCell(new Cell(CellType.PUSH_RIGHT, 2, 2, 0, grid), 2, 2);
+        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 5, 5, 0, grid), 5, 5);
+        grid.addCell(new Cell(CellType.MOVE, 6, 6, 0, grid), 6, 6);
+    }
+
+    // Methode pour charger le Niveau 5
+    private static void Niveau5(CellMachineUI ui) {
+        Grid grid = new Grid(8, 10); 
+        ui.setGrid(grid);
+        grid.addCell(new Cell(CellType.PUSH_RIGHT, 3, 5, 0, grid), 3, 5);
+        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 3, 7, 0, grid), 3, 6);
+        grid.addCell(new Cell(CellType.MOVE, 3, 4, 0, grid), 3, 4);
     }
 }

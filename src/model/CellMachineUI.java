@@ -115,8 +115,13 @@ public class CellMachineUI extends JFrame {
         
     }
     public Grid getGrid() {
-    return grid;
+        return grid;
     }
+
+    public void setGrid(Grid newGrid) {
+        this.grid = newGrid;
+    }
+    
 
     // Methode qui affiche les bouttons pour selectioner les niveaux
     private void afficherSelectionNiveau() {
@@ -172,8 +177,8 @@ public class CellMachineUI extends JFrame {
     // Méthode pour dessiner la grille avec les images
     private void drawGrid(Graphics g) {
     final int CELL_SIZE = 50;
-    for (int x = 0; x < 10; x++) {
-        for (int y = 0; y < 10; y++) {
+    for (int x = 0; x < grid.getWidth(); x++) {
+        for (int y = 0; y < grid.getHeight(); y++) {
             g.setColor(Color.LIGHT_GRAY);
             g.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
             g.setColor(Color.BLACK);

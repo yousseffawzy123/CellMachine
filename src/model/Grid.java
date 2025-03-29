@@ -5,9 +5,42 @@ import java.util.List;
 
 public class Grid {
     public Cell[][] board; //grille 2D
+    int height;
+    int width;
+    int ZoneJoueurXdebut;
+    int ZoneJoueurYdebut;
+    int ZoneJoueurXfin;
+    int ZoneJoueurYfin;
 
     public Grid(int width, int height) {
         board = new Cell[width][height];
+        this.height = height;
+        this.width = width;
+    }
+
+    public int getHeight(){
+        return this.height;
+    }
+
+    public int getWidth(){
+        return this.width;
+    }
+
+    public void definirZoneJoueur(int DebutX, int FinX, int DebutY, int FinY) {
+        this.ZoneJoueurXdebut = DebutX;
+        this.ZoneJoueurXfin = FinX;
+        this.ZoneJoueurYdebut = DebutY;
+        this.ZoneJoueurYfin = FinY;
+    }
+
+    public boolean ZoneJoueur(Cell cell) {
+        int x = cell.getX();
+        int y = cell.getY();
+        return x >= ZoneJoueurXdebut && x <= ZoneJoueurXfin && y >= ZoneJoueurYdebut && y <= ZoneJoueurYfin;
+    }
+
+    public boolean ZoneEnemie(Cell cell) {
+        return !ZoneJoueur(cell);
     }
 
     public boolean isValidPosition(int x , int y ){
@@ -249,3 +282,4 @@ public class Grid {
     }
     
 }
+
