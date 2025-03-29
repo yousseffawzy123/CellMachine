@@ -174,29 +174,36 @@ public class CellMachineUI extends JFrame {
     }
     
 
-    // Méthode pour dessiner la grille avec les images
+    // Methode pour dessiner la grille avec les images
     private void drawGrid(Graphics g) {
-    final int CELL_SIZE = 50;
-    for (int x = 0; x < grid.getWidth(); x++) {
-        for (int y = 0; y < grid.getHeight(); y++) {
-            g.setColor(Color.LIGHT_GRAY);
-            g.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
-            g.setColor(Color.BLACK);
-            g.drawRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
-
-            Cell cell = grid.getCell(x, y);
-            if (cell != null) {
-                Image image = cellImages.get(cell.getType());
-                if (image != null) {
-                    g.drawImage(image, x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE, null);
+        final int CELL_SIZE = 50;
+        for (int x = 0; x < grid.getWidth(); x++) {
+            for (int y = 0; y < grid.getHeight(); y++) {
+                //condition pour determinern si c'est une zoneJoueur ou ZoneEnemie
+                if (x >= grid.ZoneJoueurXdebut && x <= grid.ZoneJoueurXfin && 
+                    y >= grid.ZoneJoueurYdebut && y <= grid.ZoneJoueurYfin) {
+                    g.setColor(Color.DARK_GRAY);
                 } else {
-                    g.setColor(Color.RED);
-                    g.fillRect(x * CELL_SIZE + 5, y * CELL_SIZE + 5, CELL_SIZE - 10, CELL_SIZE - 10);
+                    g.setColor(Color.BLACK);
+                }
+                g.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                g.setColor(Color.white);
+                g.drawRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                //Dessiner la cellule si elle existe
+                Cell cell = grid.getCell(x, y);
+                if (cell != null) {
+                    Image image = cellImages.get(cell.getType());
+                    if (image != null) {
+                        g.drawImage(image, x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE, null);
+                    } else {
+                        g.setColor(Color.RED);
+                        g.fillRect(x * CELL_SIZE + 5, y * CELL_SIZE + 5, CELL_SIZE - 10, CELL_SIZE - 10);
+                    }
                 }
             }
         }
     }
-}
+    
 
 
     
