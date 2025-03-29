@@ -94,7 +94,7 @@ public class CellMachineUI extends JFrame {
                     int newX = e.getX() / 50;
                     int newY = e.getY() / 50;
         
-                    if (grid.isValidPosition(newX, newY) && grid.getCell(newX, newY) == null) {
+                    if (grid.isValidPosition(newX, newY) && grid.getCell(newX, newY) == null && grid.ZoneJoueur(selectedCell)) {
                         grid.moveCell(originalX, originalY, newX, newY);
                         originalX = newX;
                         originalY = newY;
@@ -107,9 +107,23 @@ public class CellMachineUI extends JFrame {
         gamePanel.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseReleased(java.awt.event.MouseEvent e) {
+                if (selectedCell != null) {
+                    int newX = e.getX() / 50;
+                    int newY = e.getY() / 50;
+                    if (grid.isValidPosition(newX, newY) && grid.getCell(newX, newY) == null && grid.ZoneJoueur(selectedCell)) {
+                        grid.moveCell(originalX, originalY, newX, newY);
+                        originalX = newX;
+                        originalY = newY;
+                        repaint();
+                    } else {
+                        grid.addCell(selectedCell, originalX, originalY);
+                    }
+                }
                 selectedCell = null;
+                repaint();
             }
         });
+        
 
         
         
@@ -147,10 +161,10 @@ public class CellMachineUI extends JFrame {
     // Charger les images des cellules
     private void loadCellImages() {
         cellImages = new HashMap<>();
-    
         cellImages.put(CellType.MOVE, loadImage("Images/mover.png"));
         cellImages.put(CellType.SPINNER_DIRECT, loadImage("Images/spinner.png"));
         cellImages.put(CellType.PUSH_RIGHT, loadImage("Images/push.png"));
+        cellImages.put(CellType.ENEMY, loadImage("Images/enemy.png"));
     }
     
     
@@ -182,9 +196,9 @@ public class CellMachineUI extends JFrame {
                 //condition pour determinern si c'est une zoneJoueur ou ZoneEnemie
                 if (x >= grid.ZoneJoueurXdebut && x <= grid.ZoneJoueurXfin && 
                     y >= grid.ZoneJoueurYdebut && y <= grid.ZoneJoueurYfin) {
-                    g.setColor(Color.DARK_GRAY);
+                    g.setColor(Color.LIGHT_GRAY);
                 } else {
-                    g.setColor(Color.BLACK);
+                    g.setColor(Color.DARK_GRAY);
                 }
                 g.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
                 g.setColor(Color.white);

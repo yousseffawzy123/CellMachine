@@ -34,30 +34,33 @@ public class LevelLoader {
     private static void Niveau1(CellMachineUI ui) {
         Grid grid = new Grid(10, 10); 
         ui.setGrid(grid);
-        grid.definirZoneJoueur(1, 4, 1, 5);
+        grid.definirZoneJoueur(0, 4, 0, 10);
         grid.addCell(new Cell(CellType.PUSH_RIGHT, 5, 5, 0, grid), 2, 5);
         grid.addCell(new Cell(CellType.SPINNER_DIRECT, 7, 2, 0, grid), 7, 2);
         grid.addCell(new Cell(CellType.MOVE, 2, 4, 0, grid), 2, 4);
+        grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
     }
 
     // Methode pour charger le Niveau 2
     private static void Niveau2(CellMachineUI ui) {
         Grid grid = new Grid(9, 9);  
         ui.setGrid(grid);
-        grid.definirZoneJoueur(1, 4, 1, 5);
+        grid.definirZoneJoueur(0, 4, 1, 5);
         grid.addCell(new Cell(CellType.PUSH_RIGHT, 3, 5, 0, grid), 3, 5);
         grid.addCell(new Cell(CellType.SPINNER_DIRECT, 8, 2, 0, grid), 8, 2);
         grid.addCell(new Cell(CellType.MOVE, 1, 4, 0, grid), 1, 4);
+        grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
     }
 
     // Methode pour charger le Niveau 3
     private static void Niveau3(CellMachineUI ui) {
-        Grid grid = new Grid(13, 13); 
+        Grid grid = new Grid(11, 11); 
         ui.setGrid(grid);
-        grid.definirZoneJoueur(1, 4, 1, 5);
+        grid.definirZoneJoueur(5, 9, 0, 5);
         grid.addCell(new Cell(CellType.PUSH_RIGHT, 4, 4, 0, grid), 4, 4);
         grid.addCell(new Cell(CellType.SPINNER_DIRECT, 7, 7, 0, grid), 7, 7);
         grid.addCell(new Cell(CellType.MOVE, 3, 3, 0, grid), 3, 3);
+        grid.addCell(new Cell(CellType.ENEMY, 7, 5, 0, grid), 7, 5);
     }
 
     // Methode pour charger le Niveau 4
@@ -68,15 +71,17 @@ public class LevelLoader {
         grid.addCell(new Cell(CellType.PUSH_RIGHT, 2, 2, 0, grid), 2, 2);
         grid.addCell(new Cell(CellType.SPINNER_DIRECT, 5, 5, 0, grid), 5, 5);
         grid.addCell(new Cell(CellType.MOVE, 6, 6, 0, grid), 6, 6);
+        grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
     }
 
     // Methode pour charger le Niveau 5
     private static void Niveau5(CellMachineUI ui) {
         Grid grid = new Grid(8, 10); 
         ui.setGrid(grid);
-        grid.definirZoneJoueur(1, 4, 1, 5);
+        grid.definirZoneJoueur(0, 4, 0, 5);
         grid.addCell(new Cell(CellType.PUSH_RIGHT, 3, 5, 0, grid), 3, 5);
         grid.addCell(new Cell(CellType.SPINNER_DIRECT, 3, 7, 0, grid), 3, 6);
         grid.addCell(new Cell(CellType.MOVE, 3, 4, 0, grid), 3, 4);
+        grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
     }
 }
