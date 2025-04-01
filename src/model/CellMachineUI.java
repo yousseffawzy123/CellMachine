@@ -138,7 +138,7 @@ public class CellMachineUI extends JFrame {
         mainPanel.revalidate();
         mainPanel.repaint();
     }
-    public void addPlayButton() {
+    public void addPlayButton(){
         JButton goButton = new JButton("go");
         goButton.setBounds(0, 500, 100, 40);
         goButton.addActionListener(e -> playGame());
