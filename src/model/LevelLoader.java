@@ -35,8 +35,8 @@ public class LevelLoader {
         Grid grid = new Grid(10, 10); 
         ui.setGrid(grid);
         grid.definirZoneJoueur(0, 4, 0, 10);
-        grid.addCell(new Cell(CellType.PUSH_RIGHT, 5, 5, 0, grid), 2, 5);
-        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 7, 2, 0, grid), 7, 2);
+        grid.addCell(new Cell(CellType.PUSH_RIGHT, 2, 5, 0, grid), 2, 5);
+        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 4, 2, 0, grid), 4, 2);
         grid.addCell(new Cell(CellType.MOVE, 2, 4, 0, grid), 2, 4);
         grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
     }
@@ -47,7 +47,7 @@ public class LevelLoader {
         ui.setGrid(grid);
         grid.definirZoneJoueur(0, 4, 1, 5);
         grid.addCell(new Cell(CellType.PUSH_RIGHT, 3, 5, 0, grid), 3, 5);
-        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 8, 2, 0, grid), 8, 2);
+        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 2, 2, 0, grid), 2, 2);
         grid.addCell(new Cell(CellType.MOVE, 1, 4, 0, grid), 1, 4);
         grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
     }
@@ -57,10 +57,10 @@ public class LevelLoader {
         Grid grid = new Grid(11, 11); 
         ui.setGrid(grid);
         grid.definirZoneJoueur(5, 9, 0, 5);
-        grid.addCell(new Cell(CellType.PUSH_RIGHT, 4, 4, 0, grid), 4, 4);
-        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 7, 7, 0, grid), 7, 7);
-        grid.addCell(new Cell(CellType.MOVE, 3, 3, 0, grid), 3, 3);
-        grid.addCell(new Cell(CellType.ENEMY, 7, 5, 0, grid), 7, 5);
+        grid.addCell(new Cell(CellType.PUSH_RIGHT, 7, 4, 0, grid), 7, 4);
+        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 7, 3, 0, grid), 7, 3);
+        grid.addCell(new Cell(CellType.MOVE, 9, 3, 0, grid), 9, 3);
+        grid.addCell(new Cell(CellType.ENEMY, 7, 9, 0, grid), 7, 9);
     }
 
     // Methode pour charger le Niveau 4
@@ -69,8 +69,8 @@ public class LevelLoader {
         ui.setGrid(grid);
         grid.definirZoneJoueur(1, 4, 1, 5);
         grid.addCell(new Cell(CellType.PUSH_RIGHT, 2, 2, 0, grid), 2, 2);
-        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 5, 5, 0, grid), 5, 5);
-        grid.addCell(new Cell(CellType.MOVE, 6, 6, 0, grid), 6, 6);
+        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 5, 5, 0, grid), 2, 5);
+        grid.addCell(new Cell(CellType.MOVE, 6, 6, 0, grid), 3, 5);
         grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
     }
 

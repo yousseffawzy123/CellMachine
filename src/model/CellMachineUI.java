@@ -1,12 +1,12 @@
 package model;
 
-import javax.imageio.ImageIO;
-import javax.swing.*;
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import javax.imageio.ImageIO;
+import javax.swing.*;
 
 public class CellMachineUI extends JFrame {
     private CardLayout cardLayout;
@@ -142,16 +142,16 @@ public class CellMachineUI extends JFrame {
     // Charger les images des cellules
     private void loadCellImages() {
         cellImages = new HashMap<>();
-        cellImages.put(CellType.MOVE, loadImage("Images/mover.png"));
-        cellImages.put(CellType.SPINNER_DIRECT, loadImage("Images/spinner.png"));
-        cellImages.put(CellType.PUSH_RIGHT, loadImage("Images/push.png"));
-        cellImages.put(CellType.ENEMY, loadImage("Images/enemy.png"));
+        cellImages.put(CellType.MOVE, loadImage("src/Images/mover.png"));
+        cellImages.put(CellType.SPINNER_DIRECT, loadImage("src/Images/spinner.png"));
+        cellImages.put(CellType.PUSH_RIGHT, loadImage("src/Images/push.png"));
+        cellImages.put(CellType.ENEMY, loadImage("src/Images/enemy.png"));
     }
     
     
     private Image loadImage(String path) {
         try {
-            File imageFile = new File("src/" + path);
+            File imageFile = new File (path);
             
             System.out.println("Trying to load image from: " + imageFile.getAbsolutePath());
     
