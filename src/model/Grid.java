@@ -279,17 +279,19 @@ public class Grid {
 
         }
     }
-    public void executerToutesLesActions() {
-        for (int x = 0; x < width; x++) {
-            for (int y = 0; y < height; y++) {
-                Cell cell = getCell(x, y);
-                if (cell != null) {
-                    cell.executerAction();  // Chaque cellule exécute son comportement
-                }
+   public void executerToutesLesActions() {
+    for (int x = 0; x < width; x++) {
+        for (int y = 0; y < height; y++) {
+            Cell cell = getCell(x, y);
+            if (cell != null) {
+                // Appeler l'action selon le type de cellule
+                cell.executerAction();  
             }
         }
-        System.out.println("Toutes les actions ont été exécutées !");
     }
+}
+
+    
     
     
 }

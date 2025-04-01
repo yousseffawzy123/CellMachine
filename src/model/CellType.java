@@ -76,26 +76,33 @@ public enum CellType {
     SPINNER_DIRECT {
         @Override
         public void action(Cell a) {
+            // Obtenir toutes les cellules adjacentes
             Cell[] t = a.getBoard().getCellAdjacente(a);
             for (Cell cell : t) {
                 if (cell != null) {
+                    // Faire pivoter la cellule voisine de 90 degrés dans le sens des aiguilles d'une montre
                     cell.rotate(90);
+                    System.out.println("Rotation de la cellule voisine à (" + cell.getX() + ", " + cell.getY() + ") de 90°");
                 }
             }
         }
     },
-
+    
     SPINNER_INDIRECT {
         @Override
         public void action(Cell a) {
+            // Obtenir toutes les cellules adjacentes
             Cell[] t = a.getBoard().getCellAdjacente(a);
             for (Cell cell : t) {
                 if (cell != null) {
+                    // Faire pivoter la cellule voisine de 90 degrés dans le sens inverse des aiguilles d'une montre
                     cell.rotate(-90);
+                    System.out.println("Rotation indirecte de la cellule voisine à (" + cell.getX() + ", " + cell.getY() + ") de -90°");
                 }
             }
         }
     },
+    
 
     GENERATOR {
         @Override
