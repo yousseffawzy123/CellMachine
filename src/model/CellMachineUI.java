@@ -138,6 +138,31 @@ public class CellMachineUI extends JFrame {
         mainPanel.revalidate();
         mainPanel.repaint();
     }
+    public void addPlayButton() {
+        JButton goButton = new JButton("go");
+        goButton.setBounds(0, 500, 100, 40);
+        goButton.addActionListener(e -> playGame());
+        
+        JPanel gamePanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                drawGrid(g);  // Dessiner la grille sur ce panneau
+            }
+        };
+
+        gamePanel.setPreferredSize(new Dimension(800, 600));
+        gamePanel.add(goButton);
+        mainPanel.add(gamePanel, "Game");
+    }
+    
+    // Exécute les actions du jeu
+    public void playGame() {
+        System.out.println("Démarrage du jeu !");
+        grid.executerToutesLesActions();  // Exécute les actions de toutes les cellules
+        repaint();  // Redessine la grille après les actions
+    }
+    
 
     // Charger les images des cellules
     private void loadCellImages() {
@@ -198,7 +223,7 @@ public class CellMachineUI extends JFrame {
             }
         }
     }
-    
+
 
 
     
@@ -210,7 +235,7 @@ public class CellMachineUI extends JFrame {
         mainPanel.repaint();
         repaint();
     }
-    
+   
     
 
 

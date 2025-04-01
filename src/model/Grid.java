@@ -1,6 +1,5 @@
 package model;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class Grid {
@@ -280,6 +279,18 @@ public class Grid {
 
         }
     }
+    public void executerToutesLesActions() {
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                Cell cell = getCell(x, y);
+                if (cell != null) {
+                    cell.executerAction();  // Chaque cellule exécute son comportement
+                }
+            }
+        }
+        System.out.println("Toutes les actions ont été exécutées !");
+    }
+    
     
 }
 

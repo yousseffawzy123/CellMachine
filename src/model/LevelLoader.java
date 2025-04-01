@@ -18,9 +18,11 @@ public class LevelLoader {
                     case 4 -> Niveau4(ui);
                     case 5 -> Niveau5(ui);
                 }
+                ui.addPlayButton();
                 ui.repaint();
                 ui.setVisible(true);
                 ui.startGame();
+                
 
                 System.out.println("Niveau " + levelNumber + " charge avec succes");
             } catch (Exception e) {
@@ -38,7 +40,7 @@ public class LevelLoader {
         grid.addCell(new Cell(CellType.PUSH_RIGHT, 2, 5, 0, grid), 2, 5);
         grid.addCell(new Cell(CellType.SPINNER_DIRECT, 4, 2, 0, grid), 4, 2);
         grid.addCell(new Cell(CellType.MOVE, 2, 4, 0, grid), 2, 4);
-        grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
+        grid.addCell(new Cell(CellType.ENEMY, 7, 4, 0, grid), 7, 4);
     }
 
     // Methode pour charger le Niveau 2
@@ -69,7 +71,7 @@ public class LevelLoader {
         ui.setGrid(grid);
         grid.definirZoneJoueur(1, 4, 1, 5);
         grid.addCell(new Cell(CellType.PUSH_RIGHT, 2, 2, 0, grid), 2, 2);
-        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 5, 5, 0, grid), 2, 5);
+        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 5, 5, 0, grid), 2 , 5);
         grid.addCell(new Cell(CellType.MOVE, 6, 6, 0, grid), 3, 5);
         grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
     }
