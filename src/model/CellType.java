@@ -6,8 +6,9 @@ public enum CellType {
         public void action(Cell a) {
             Cell[] t = a.getBoard().getCellAdjacente(a);
             for (Cell cell : t) {
-                if (cell != null && cell.getType() != null) {
-                    a.getBoard().removeCell(a.getX(), a.getY());
+                if (cell != null && (cell.getType() == CellType.PUSH || cell.getType() == CellType.MOVE)) {  
+                    a.getBoard().removeCell(a.getX(), a.getY()); // Ennemi ne meurt que s'il est touché
+                    System.out.println("❌ Ennemi éliminé à (" + a.getX() + ", " + a.getY() + ")");
                     break;
                 }
             }
@@ -62,7 +63,21 @@ public enum CellType {
     PUSH_RIGHT {
         @Override
         public void action(Cell a) {
-            a.move(1, 0); // Se déplace vers la droite
+            // Obtenir toutes les cellules adjacentes
+            Cell[] t = a.getBoard().getCellAdjacente(a);
+    
+            for (Cell cell : t) {
+                if (cell != null && cell.getType() == CellType.MOVE) {
+                    // Obtenir la direction du mouvement (dx, dy)
+                    int dx = a.getX() - cell.getX();
+                    int dy = a.getY() - cell.getY();
+    
+                    // Tenter de bouger dans la même direction que la cellule MOVE
+                    a.move(dx, dy);
+                    System.out.println(" PUSH déplacé par MOVE à (" + a.getX() + ", " + a.getY() + ")");
+                    break; // Ne bouge qu'une seule fois par cycle
+                }
+            }
         }
     },
 

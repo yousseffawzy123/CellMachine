@@ -218,3 +218,4 @@ public class CellMachineUI extends JFrame {
         });
     }
 }
+

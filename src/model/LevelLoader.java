@@ -51,7 +51,7 @@ public class LevelLoader {
 
         grid.addCell(new Cell(CellType.PUSH_RIGHT, 3, 5, 0, grid), 3, 5);
         grid.addCell(new Cell(CellType.SPINNER_DIRECT, 2, 2, 0, grid), 2, 2);
-        grid.addCell(new Cell(CellType.MOVE, 1, 4, 0, grid), 1, 4);
+        grid.addCell(new Cell(CellType.MOVE, 1, 5, 0, grid), 1, 5);
         grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
     }
 
@@ -91,3 +91,4 @@ public class LevelLoader {
         grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
     }
 }
+

@@ -30,6 +30,7 @@ public class Cell {
             grid.moveCell(x, y, newX, newY);
             this.x = newX;
             this.y = newY;
+            executerAction();
             
         }
     }
@@ -45,6 +46,7 @@ public class Cell {
 
     public void rotate(int angle ) { 
         orientation = (orientation + angle) % 360; 
+        System.out.println("Nouvelle orientation de la cellule à (" + this.x + ", " + this.y + ") : " + this.orientation + "°");
     }
 
     public void rotateIndirect() {
@@ -59,9 +61,15 @@ public class Cell {
     }
     
     //Executer l'action d'une cellule
-    public void executerAction(){
-        type.action(this);
+    public void executerAction() {
+        System.out.println("Exécution de l'action pour la cellule à (" + x + ", " + y + ")");
+        if (type != null) {
+            type.action(this);
+        } else {
+            System.out.println("Aucune action définie pour ce type de cellule.");
+        }
     }
+    
     //supprimer une cellule
     public void supprimer(){
         this.type=null;
