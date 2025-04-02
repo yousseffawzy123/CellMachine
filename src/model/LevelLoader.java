@@ -37,7 +37,7 @@ public class LevelLoader {
         grid.definirZoneJoueur(0, 4, 0, 10);
         grid.addCell(new Cell(CellType.PUSH_RIGHT, 5, 5, 0, grid), 2, 5);
         grid.addCell(new Cell(CellType.SPINNER_DIRECT, 7, 2, 0, grid), 7, 2);
-        grid.addCell(new Cell(CellType.MOVE, 2, 4, 0, grid), 2, 4);
+        grid.addCell(new Cell(CellType.MOVE, 3, 4, 0, grid), 3, 4);
         grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
     }
 
