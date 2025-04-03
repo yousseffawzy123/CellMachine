@@ -16,8 +16,8 @@ public class Cell {
     }
     //getters&setters
     public CellType getType() { return type; }
-    public int getX() { return i; }
-    public int getY() { return j; }
+    public int getI() { return i; }
+    public int getJ() { return j; }
     public int getOrientation() { return orientation; }
     public Grid getBoard(){
         return grid;
