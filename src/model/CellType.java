@@ -21,7 +21,7 @@ public enum CellType {
             Cell[] t = a.getBoard().getCellAdjacente(a);
             for (Cell cell : t) {
                 if (cell != null && cell.getType() != null) {
-                    a.getBoard().removeCell(cell.getX(), cell.getY());
+                    a.getBoard().removeCell(cell.getI(), cell.getJ());
                 }
             }
         }
