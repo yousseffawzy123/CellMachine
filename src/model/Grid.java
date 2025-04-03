@@ -10,51 +10,51 @@ public class Grid {
         board = new Cell[width][height];
     }
 
-    public boolean isValidPosition(int x , int y ){
-        return x >= 0 && x < board.length && y >= 0 && y < board[0].length ;
+    public boolean isValidPosition(int i , int j ){
+        return i >= 0 && i < board.length && j >= 0 && j < board[0].length ;
     }
 
-    public Cell getCell(int x , int y ){
-        if(isValidPosition(x, y)){
-            return board[x][y];
+    public Cell getCell(int i , int j ){
+        if(isValidPosition(i, j)){
+            return board[i][j];
         }
         return null;
     }
 
-    public void removeCell(int x , int y ){
-        if(isValidPosition(x,y)){
-            board[x][y] = null;
+    public void removeCell(int i , int j ){
+        if(isValidPosition(i,j)){
+            board[i][j] = null;
         }
     }
 
     /** Retourne un tableau contenant les cellules adjacentes à une cellule donnée */
     public Cell[] getCellAdjacente(Cell a) {
         Cell[] t = new Cell[4];
-        int x = a.getX();
-        int y = a.getY();
+        int i = a.getI();
+        int j = a.getJ();
     
         // Vérifier les positions valides avant d'accéder à la grille
-        t[0] = isValidPosition(x + 1, y) ? board[x + 1][y] : null; // Droite ➡
-        t[1] = isValidPosition(x - 1, y) ? board[x - 1][y] : null; // Gauche ⬅
-        t[2] = isValidPosition(x, y - 1) ? board[x][y - 1] : null; // Haut ⬆
-        t[3] = isValidPosition(x, y + 1) ? board[x][y + 1] : null; // Bas ⬇
+        t[0] = isValidPosition(i + 1, j) ? board[i + 1][j] : null; // Droite ➡
+        t[1] = isValidPosition(i - 1, j) ? board[i - 1][j] : null; // Gauche ⬅
+        t[2] = isValidPosition(i, j - 1) ? board[i][j - 1] : null; // Haut ⬆
+        t[3] = isValidPosition(i, j + 1) ? board[i][j + 1] : null; // Bas ⬇
     
         return t;
     }
     
     
 
-    public void addCell(Cell cell, int x, int y) {
-        if (isValidPosition(x, y) && board[x][y] == null) {
-            board[x][y] = cell;
+    public void addCell(Cell cell, int i, int j) {
+        if (isValidPosition(i, j) && board[i][j] == null) {
+            board[i][j] = cell;
         }
     }
 
  
-    public void moveCell(int x, int y, int newX, int newY) {
-        if (isValidPosition(newX, newY) && board[x][y] != null && board[x][y].isMovable()) {
-            board[newX][newY] = board[x][y];
-            board[x][y] = null;
+    public void moveCell(int i, int j, int newI, int newJ) {
+        if (isValidPosition(newI, newJ) && board[i][j] != null && board[i][j].isMovable()) {
+            board[newI][newJ] = board[i][j];
+            board[i][j] = null;
         }
     }
 
@@ -96,11 +96,11 @@ public class Grid {
             List<Integer> positions = new ArrayList<>();
     
             for (int variable = 0; variable < (axis == Axes.HORIZONTAL ? width : height); variable++) {
-                int x = fixed + axis.di() * variable;
-                int y = fixed + axis.dj() * variable;
+                int i = fixed + axis.di() * variable;
+                int j = fixed + axis.dj() * variable;
     
-                if (board[x][y] != null && board[x][y].isMovable()) {
-                    segment.add(board[x][y]);
+                if (board[i][j] != null && board[i][j].isMovable()) {
+                    segment.add(board[i][j]);
                     positions.add(variable);
                 } else {
                     if (!segment.isEmpty()) {
@@ -131,11 +131,11 @@ public class Grid {
                 int variable = positions.get(j);
                 int newVar = variable - 1;
     
-                int x = fixed + axis.di() * newVar;
-                int y = fixed + axis.dj() * newVar;
+                int i = fixed + axis.di() * newVar;
+                int j = fixed + axis.dj() * newVar;
     
-                if (isValidPosition(x, y) && board[x][y] == null) {
-                    board[x][y] = board[fixed + axis.di() * variable][fixed + axis.dj() * variable];
+                if (isValidPosition(i, j) && board[i][j] == null) {
+                    board[i][j] = board[fixed + axis.di() * variable][fixed + axis.dj() * variable];
                     board[fixed + axis.di() * variable][fixed + axis.dj() * variable] = null;
                 }
             }
@@ -155,11 +155,11 @@ public class Grid {
             int variable = positions.get(j);
             int newVar = variable + 1;
     
-            int x = fixed + axis.di() * newVar;
-            int y = fixed + axis.dj() * newVar;
+            int i = fixed + axis.di() * newVar;
+            int j = fixed + axis.dj() * newVar;
     
-            if (isValidPosition(x, y) && board[x][y] == null) {
-                board[x][y] = board[fixed + axis.di() * variable][fixed + axis.dj() * variable];
+            if (isValidPosition(i, j) && board[i][j] == null) {
+                board[i][j] = board[fixed + axis.di() * variable][fixed + axis.dj() * variable];
                 board[fixed + axis.di() * variable][fixed + axis.dj() * variable] = null;
             }
         }
@@ -167,9 +167,9 @@ public class Grid {
 
     //l'algorithme de Spinner 
     public void processSpinners() {
-        for (int x = 0; x < board.length; x++) {
-            for (int y = 0; y < board[0].length; y++) {
-                Cell cell = board[x][y];
+        for (int i = 0; i < board.length; i++) {
+            for (int j = 0; j < board[0].length; j++) {
+                Cell cell = board[i][j];
                 
                 //vérifier que la cellule n'est pas un spinner lui-même
                 if (cell != null && cell.getType() != CellType.SPINNER_DIRECT && cell.getType() != CellType.SPINNER_INDIRECT) {
@@ -256,22 +256,22 @@ public class Grid {
         for(int i=segment.length-1;i>=0;i--){
             switch(orientation){
                 case 0:
-                    if(isValidPosition(segment[i].getX()+1, segment[i].getY())){
+                    if(isValidPosition(segment[i].getI()+1, segment[i].getJ())){
                         segment[i].move(1,0); //On se decale de 1 vers la droite en partant de la fin du segment
                     }
                     break;
                 case 90 : 
-                    if(isValidPosition(segment[i].getX(), segment[i].getY()+1)){
+                    if(isValidPosition(segment[i].getI(), segment[i].getJ()+1)){
                         segment[i].move(0,1); //On se decale de 1 vers le bas en partant de la fin du segment
                     }
                     break;
                 case 180 :
-                    if(isValidPosition(segment[i].getX()-1, segment[i].getY())){
+                    if(isValidPosition(segment[i].getI()-1, segment[i].getJ())){
                         segment[i].move(-1,0); //On se decale de 1 vers la gauche en partant de la fin du segment
                     }
                     break;
                 case 270 :
-                    if(isValidPosition(segment[i].getX(), segment[i].getY()-1)){
+                    if(isValidPosition(segment[i].getI(), segment[i].getJ()-1)){
                         segment[i].move(0,-1); //On se decale de 1 vers la droite en partant de la fin du segment
                     }
                     break;
@@ -290,19 +290,19 @@ public class Grid {
             switch(orientation){
                 case 0 :
                     cellGauche=b.getCellAdjacente(a)[1];//Cellule a gauche
-                    b.addCell(new Cell(cellGauche.getType(), a.getX()+1, a.getY(), cellGauche.getOrientation(), a.getBoard()), a.getX()+1, a.getY());//On rajoute la cellule de gauche a droite du generateur
+                    b.addCell(new Cell(cellGauche.getType(), a.getI()+1, a.getJ(), cellGauche.getOrientation(), a.getBoard()), a.getI()+1, a.getJ());//On rajoute la cellule de gauche a droite du generateur
                     break;
                 case 90 : 
                     cellGauche=b.getCellAdjacente(a)[2];//Cellule en haut
-                    b.addCell(new Cell(cellGauche.getType(), a.getX(), a.getY()+1, cellGauche.getOrientation(), a.getBoard()), a.getX(), a.getY()+1);//On rajoute la cellule du haut en bas du generateur
+                    b.addCell(new Cell(cellGauche.getType(), a.getI(), a.getJ()+1, cellGauche.getOrientation(), a.getBoard()), a.getI(), a.getJ()+1);//On rajoute la cellule du haut en bas du generateur
                     break;
                 case 180 : 
                     cellGauche=b.getCellAdjacente(a)[0];//Cellule a droite
-                    b.addCell(new Cell(cellGauche.getType(), a.getX()-1, a.getY(), cellGauche.getOrientation(), a.getBoard()), a.getX()-1, a.getY());//On rajoute la cellule de droite a gauche du generateur
+                    b.addCell(new Cell(cellGauche.getType(), a.getI()-1, a.getJ(), cellGauche.getOrientation(), a.getBoard()), a.getI()-1, a.getJ());//On rajoute la cellule de droite a gauche du generateur
                     break;
                 case 270 : 
                     cellGauche=b.getCellAdjacente(a)[3];//Cellule en bas
-                    b.addCell(new Cell(cellGauche.getType(), a.getX(), a.getY()-1, cellGauche.getOrientation(), a.getBoard()), a.getX(), a.getY()-1);//On rajoute la cellule du bas en haut du generateur
+                    b.addCell(new Cell(cellGauche.getType(), a.getI(), a.getJ()-1, cellGauche.getOrientation(), a.getBoard()), a.getI(), a.getJ()-1);//On rajoute la cellule du bas en haut du generateur
                     break;
             }
         }

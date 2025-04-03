@@ -2,44 +2,44 @@ package model;
 
 public class Cell {
     public CellType type;
-    private int x, y;
+    private int i, j;
     private int orientation;
     private Grid grid;
 
 
-    public Cell(CellType type, int x, int y, int orientation, Grid grid) {
+    public Cell(CellType type, int i, int j, int orientation, Grid grid) {
         this.type = type;
-        this.x = x;
-        this.y = y;
+        this.i = i;
+        this.j = j;
         this.orientation = orientation;
         this.grid = grid;
     }
     //getters&setters
     public CellType getType() { return type; }
-    public int getX() { return x; }
-    public int getY() { return y; }
+    public int getX() { return i; }
+    public int getY() { return j; }
     public int getOrientation() { return orientation; }
     public Grid getBoard(){
         return grid;
     }
 
-    public void move(int dx, int dy){
-        int newX = x + dx ;
-        int newY = y + dy ;
-        if(grid.isValidPosition(newX,newY) && grid.getCell(newX,newY) == null ){
-            grid.moveCell(x, y, newX, newY);
-            this.x = newX;
-            this.y = newY;
+    public void move(int di, int dj){
+        int newI = i + di ;
+        int newJ = j + dj ;
+        if(grid.isValidPosition(newI,newJ) && grid.getCell(newI,newJ) == null ){
+            grid.moveCell(i, j, newI, newJ);
+            this.i = newI;
+            this.j = newJ;
             
         }
     }
 
-    public boolean isValidPosition(int x , int y ){
-        return grid.isValidPosition(x, y);
+    public boolean isValidPosition(int i , int j ){
+        return grid.isValidPosition(i, j);
     }
 
-    public Cell getCell(int x , int y ){
-        return grid.getCell(x, y);
+    public Cell getCell(int i , int j ){
+        return grid.getCell(i, j);
     }
 
 
