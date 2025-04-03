@@ -121,14 +121,14 @@ public class Grid {
         int[] weights = computeWeights(segment.toArray(new Cell[0]));
     
         // (Cas a) Trouver le plus grand préfixe négatif
-        int i;
-        for (i = 0; i < weights.length; i++) {
-            if (weights[i] < 0) break;
+        int x;
+        for (x = 0; x < weights.length; x++) {
+            if (weights[x] < 0) break;
         }
     
-        if (i < weights.length) {  // Déplacement vers la gauche ou le haut
-            for (int j = 0; j <= i; j++) {
-                int variable = positions.get(j);
+        if (x < weights.length) {  // Déplacement vers la gauche ou le haut
+            for (int y = 0; y <= x; y++) {
+                int variable = positions.get(y);
                 int newVar = variable - 1;
     
                 int i = fixed + axis.di() * newVar;
@@ -144,15 +144,15 @@ public class Grid {
     
         // (Cas c) Trouver le plus grand préfixe de poids nul
         int lastZeroIndex = -1;
-        for (i = 0; i < weights.length; i++) {
-            if (weights[i] == 0) lastZeroIndex = i;
+        for (x = 0; x < weights.length; x++) {
+            if (weights[x] == 0) lastZeroIndex = x;
         }
     
         if (lastZeroIndex == weights.length - 1) return; // (Cas b) Rien ne bouge
     
         // Déplacement vers la droite ou le bas
-        for (int j = lastZeroIndex + 1; j < weights.length; j++) {
-            int variable = positions.get(j);
+        for (int y = lastZeroIndex + 1; y < weights.length; y++) {
+            int variable = positions.get(y);
             int newVar = variable + 1;
     
             int i = fixed + axis.di() * newVar;
