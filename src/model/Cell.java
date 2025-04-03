@@ -23,13 +23,14 @@ public class Cell {
         return grid;
     }
 
-    public void move(int di, int dj){
-        int newI = i + di ;
-        int newJ = j + dj ;
-        if(grid.isValidPosition(newI,newJ) && grid.getCell(newI,newJ) == null ){
-            grid.moveCell(i, j, newI, newJ);
-            this.i = newI;
-            this.j = newJ;
+    public void move(int dx, int dy){
+        int newX = x + dx ;
+        int newY = y + dy ;
+        if(grid.isValidPosition(newX,newY) && grid.getCell(newX,newY) == null ){
+            grid.moveCell(x, y, newX, newY);
+            this.x = newX;
+            this.y = newY;
+            executerAction();
             
         }
     }
@@ -45,6 +46,7 @@ public class Cell {
 
     public void rotate(int angle ) { 
         orientation = (orientation + angle) % 360; 
+        System.out.println("Nouvelle orientation de la cellule à (" + this.x + ", " + this.y + ") : " + this.orientation + "°");
     }
 
     public void rotateIndirect() {
@@ -53,12 +55,21 @@ public class Cell {
 
     //check si une cellule peut etre déplacée
     public boolean isMovable() {
-        return type == CellType.MOVE || type == CellType.PUSH || type == CellType.SLIDE;
+        return type == CellType.MOVE || type == CellType.PUSH || type == CellType.PUSH_RIGHT || type == CellType.PUSH_LEFT 
+        || type == CellType.SLIDE || type == CellType.DIRECTIONAL || type == CellType.GENERATOR 
+        || type == CellType.SPINNER_DIRECT;
     }
+    
     //Executer l'action d'une cellule
-    public void executerAction(){
-        type.action(this);
+    public void executerAction() {
+        System.out.println("Exécution de l'action pour la cellule à (" + x + ", " + y + ")");
+        if (type != null) {
+            type.action(this);
+        } else {
+            System.out.println("Aucune action définie pour ce type de cellule.");
+        }
     }
+    
     //supprimer une cellule
     public void supprimer(){
         this.type=null;

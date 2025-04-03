@@ -24,4 +24,11 @@ public class Game {
         //check si toutes les cellules ENEMY sont détruites
         return false;  //À implémenter
     }
+
+    public static void main(String[] args) {
+        Game game = new Game(10, 10);  
+        game.startExecutionPhase();
+        System.out.println("Simulation Phase Started");
+    }
+    
 }
