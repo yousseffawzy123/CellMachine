@@ -24,12 +24,12 @@ public class Cell {
     }
 
     public void move(int dx, int dy){
-        int newX = x + dx ;
-        int newY = y + dy ;
+        int newX = i + dx ;
+        int newY = j + dy ;
         if(grid.isValidPosition(newX,newY) && grid.getCell(newX,newY) == null ){
-            grid.moveCell(x, y, newX, newY);
-            this.x = newX;
-            this.y = newY;
+            grid.moveCell(i, j, newX, newY);
+            this.i = newX;
+            this.j = newY;
             executerAction();
             
         }
@@ -46,7 +46,7 @@ public class Cell {
 
     public void rotate(int angle ) { 
         orientation = (orientation + angle) % 360; 
-        System.out.println("Nouvelle orientation de la cellule à (" + this.x + ", " + this.y + ") : " + this.orientation + "°");
+        System.out.println("Nouvelle orientation de la cellule à (" + this.i + ", " + this.j + ") : " + this.orientation + "°");
     }
 
     public void rotateIndirect() {
@@ -62,7 +62,7 @@ public class Cell {
     
     //Executer l'action d'une cellule
     public void executerAction() {
-        System.out.println("Exécution de l'action pour la cellule à (" + x + ", " + y + ")");
+        System.out.println("Exécution de l'action pour la cellule à (" + i + ", " + j + ")");
         if (type != null) {
             type.action(this);
         } else {
