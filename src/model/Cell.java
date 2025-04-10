@@ -2,51 +2,56 @@ package model;
 
 public class Cell {
     public CellType type;
-    private int x, y;
+    private int i, j;
     private int orientation;
     private Grid grid;
 
 
-    public Cell(CellType type, int x, int y, int orientation, Grid grid) {
+    public Cell(CellType type, int i, int j, int orientation, Grid grid) {
         this.type = type;
-        this.x = x;
-        this.y = y;
+        this.i = i;
+        this.j = j;
         this.orientation = orientation;
         this.grid = grid;
     }
     //getters&setters
     public CellType getType() { return type; }
-    public int getX() { return x; }
-    public int getY() { return y; }
+    public int getI() { return i; }
+    public int getJ() { return j; }
+    public void setI(int newI){
+        this.i = newI;
+    }
+    public void setJ(int newJ){
+        this.j = newJ;
+    }
     public int getOrientation() { return orientation; }
     public Grid getBoard(){
         return grid;
     }
 
     public void move(int dx, int dy){
-        int newX = x + dx ;
-        int newY = y + dy ;
+        int newX = i + dx ;
+        int newY = j + dy ;
         if(grid.isValidPosition(newX,newY) && grid.getCell(newX,newY) == null ){
-            grid.moveCell(x, y, newX, newY);
-            this.x = newX;
-            this.y = newY;
-            executerAction();
+            grid.moveCell(i, j, newX, newY);
+            this.i = newX;
+            this.j = newY;
             
         }
     }
 
-    public boolean isValidPosition(int x , int y ){
-        return grid.isValidPosition(x, y);
+    public boolean isValidPosition(int i , int j ){
+        return grid.isValidPosition(i, j);
     }
 
-    public Cell getCell(int x , int y ){
-        return grid.getCell(x, y);
+    public Cell getCell(int i , int j ){
+        return grid.getCell(i, j);
     }
 
 
     public void rotate(int angle ) { 
         orientation = (orientation + angle) % 360; 
-        System.out.println("Nouvelle orientation de la cellule à (" + this.x + ", " + this.y + ") : " + this.orientation + "°");
+        System.out.println("Nouvelle orientation de la cellule à (" + this.i + ", " + this.j + ") : " + this.orientation + "°");
     }
 
     public void rotateIndirect() {
@@ -62,7 +67,7 @@ public class Cell {
     
     //Executer l'action d'une cellule
     public void executerAction() {
-        System.out.println("Exécution de l'action pour la cellule à (" + x + ", " + y + ")");
+        System.out.println("Exécution de l'action pour la cellule à (" + i + ", " + j + ")");
         if (type != null) {
             type.action(this);
         } else {

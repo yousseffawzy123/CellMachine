@@ -1,12 +1,18 @@
 package model;
 
 import java.awt.*;
+import java.awt.event.ActionListener;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import javax.imageio.ImageIO;
 import javax.swing.*;
+import java.awt.geom.AffineTransform;
+import java.awt.Graphics2D;
+
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 public class CellMachineUI extends JFrame {
     private CardLayout cardLayout;
@@ -16,6 +22,7 @@ public class CellMachineUI extends JFrame {
     private Cell selectedCell = null;
     private int originalX, originalY;
     private JButton goButton;
+    private Timer gameTimer;
 
     // Map pour stocker les images des cellules
     private Map<CellType, Image> cellImages;
@@ -60,6 +67,7 @@ public class CellMachineUI extends JFrame {
             }
         };
         gamePanel.setPreferredSize(new Dimension(800, 600));
+        gamePanel.setLayout(null);
 
         // Ajout des écouteurs de souris pour déplacer les cellules
         addMouseListeners();
@@ -116,8 +124,21 @@ public class CellMachineUI extends JFrame {
     // Exécute les actions du jeu
     public void playGame() {
         System.out.println("Démarrage du jeu !");
-        grid.executerToutesLesActions();
-        repaint();
+
+        // Si le timer n'a pas été créé ou a été stoppé, on le recrée
+        if (gameTimer == null) {
+            gameTimer = new Timer(1000, new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    grid.executerToutesLesActions();
+                    gamePanel.repaint();
+                    System.out.println("Cycle exécuté !");
+                }
+            });
+        }
+        
+        // Démarrer le timer
+        gameTimer.start();
     }
 
     private void addMouseListeners() {
@@ -184,26 +205,34 @@ public class CellMachineUI extends JFrame {
 
     private void drawGrid(Graphics g) {
         final int CELL_SIZE = 50;
+        Graphics2D g2d = (Graphics2D) g;
         for (int x = 0; x < grid.getWidth(); x++) {
             for (int y = 0; y < grid.getHeight(); y++) {
+                // Fond de la cellule : zone du joueur en clair, le reste en foncé
                 if (x >= grid.ZoneJoueurXdebut && x <= grid.ZoneJoueurXfin &&
                     y >= grid.ZoneJoueurYdebut && y <= grid.ZoneJoueurYfin) {
-                    g.setColor(Color.LIGHT_GRAY);
+                    g2d.setColor(Color.LIGHT_GRAY);
                 } else {
-                    g.setColor(Color.DARK_GRAY);
+                    g2d.setColor(Color.DARK_GRAY);
                 }
-                g.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
-                g.setColor(Color.white);
-                g.drawRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
-
+                g2d.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                g2d.setColor(Color.white);
+                g2d.drawRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+    
                 Cell cell = grid.getCell(x, y);
                 if (cell != null) {
                     Image image = cellImages.get(cell.getType());
                     if (image != null) {
-                        g.drawImage(image, x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE, null);
+                        // Appliquer une transformation pour la rotation autour du centre de la cellule
+                        int centerX = x * CELL_SIZE + CELL_SIZE / 2;
+                        int centerY = y * CELL_SIZE + CELL_SIZE / 2;
+                        AffineTransform old = g2d.getTransform();
+                        g2d.rotate(Math.toRadians(cell.getOrientation()), centerX, centerY);
+                        g2d.drawImage(image, x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE, null);
+                        g2d.setTransform(old);
                     } else {
-                        g.setColor(Color.RED);
-                        g.fillRect(x * CELL_SIZE + 5, y * CELL_SIZE + 5, CELL_SIZE - 10, CELL_SIZE - 10);
+                        g2d.setColor(Color.RED);
+                        g2d.fillRect(x * CELL_SIZE + 5, y * CELL_SIZE + 5, CELL_SIZE - 10, CELL_SIZE - 10);
                     }
                 }
             }
