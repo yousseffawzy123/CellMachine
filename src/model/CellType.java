@@ -6,7 +6,7 @@ public enum CellType {
         public void action(Cell a) {
             Cell[] t = a.getBoard().getCellAdjacente(a);
             for (Cell cell : t) {
-                if (cell != null && (cell.getType() == CellType.PUSH || cell.getType() == CellType.MOVE)) {  
+                if (cell != null && (cell.getType() == CellType.PUSH_RIGHT || cell.getType() == CellType.MOVE)) {  
                     a.getBoard().removeCell(a.getX(), a.getY()); // Ennemi ne meurt que s'il est touché
                     System.out.println("❌ Ennemi éliminé à (" + a.getX() + ", " + a.getY() + ")");
                     break;
