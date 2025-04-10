@@ -18,6 +18,12 @@ public class Cell {
     public CellType getType() { return type; }
     public int getI() { return i; }
     public int getJ() { return j; }
+    public void setI(int newI){
+        this.i = newI;
+    }
+    public void setJ(int newJ){
+        this.j = newJ;
+    }
     public int getOrientation() { return orientation; }
     public Grid getBoard(){
         return grid;
@@ -30,7 +36,6 @@ public class Cell {
             grid.moveCell(i, j, newX, newY);
             this.i = newX;
             this.j = newY;
-            executerAction();
             
         }
     }
