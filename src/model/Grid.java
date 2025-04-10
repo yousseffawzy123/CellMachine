@@ -33,8 +33,8 @@ public class Grid {
     }
 
     public boolean ZoneJoueur(Cell cell) {
-        int x = cell.getX();
-        int y = cell.getY();
+        int x = cell.getI();
+        int y = cell.getJ();
         return x >= ZoneJoueurXdebut && x <= ZoneJoueurXfin && y >= ZoneJoueurYdebut && y <= ZoneJoueurYfin;
     }
 
@@ -120,30 +120,43 @@ public class Grid {
 
     //applique l'algorithme de déplacement
     public void processMovements(Axes axis) {
-        int width = board.length;
-        int height = board[0].length;
-    
-        for (int fixed = 0; fixed < (axis == Axes.HORIZONTAL ? height : width); fixed++) {
-            List<Cell> segment = new ArrayList<>();
-            List<Integer> positions = new ArrayList<>();
-    
-            for (int variable = 0; variable < (axis == Axes.HORIZONTAL ? width : height); variable++) {
-                int i = fixed + axis.di() * variable;
-                int j = fixed + axis.dj() * variable;
-    
-                if (board[i][j] != null && board[i][j].isMovable()) {
-                    segment.add(board[i][j]);
-                    positions.add(variable);
-                } else {
-                    if (!segment.isEmpty()) {
-                        moveSegment(segment, positions, fixed, axis);
+        if(axis == Axes.HORIZONTAL) {
+            // Pour chaque ligne (i fixe) et colonne variable
+            for (int i = 0; i < getWidth(); i++) {
+                List<Cell> segment = new ArrayList<>();
+                List<Integer> positions = new ArrayList<>();
+                for (int j = 0; j < getHeight(); j++) {
+                    if (getCell(i, j) != null && getCell(i, j).isMovable()) {
+                        segment.add(getCell(i, j));
+                        positions.add(j);
+                    } else if (!segment.isEmpty()) {
+                        moveSegment(segment, positions, i, axis);
                         segment.clear();
                         positions.clear();
                     }
                 }
+                if (!segment.isEmpty()) {
+                    moveSegment(segment, positions, i, axis);
+                }
             }
-            if (!segment.isEmpty()) {
-                moveSegment(segment, positions, fixed, axis);
+        } else { // Axe vertical
+            // Pour chaque colonne (j fixe) et ligne variable
+            for (int j = 0; j < getHeight(); j++) {
+                List<Cell> segment = new ArrayList<>();
+                List<Integer> positions = new ArrayList<>();
+                for (int i = 0; i < getWidth(); i++) {
+                    if (getCell(i, j) != null && getCell(i, j).isMovable()) {
+                        segment.add(getCell(i, j));
+                        positions.add(i);
+                    } else if (!segment.isEmpty()) {
+                        moveSegment(segment, positions, j, axis);
+                        segment.clear();
+                        positions.clear();
+                    }
+                }
+                if (!segment.isEmpty()) {
+                    moveSegment(segment, positions, j, axis);
+                }
             }
         }
     }
@@ -151,52 +164,58 @@ public class Grid {
     //déplace les cellules 
     private void moveSegment(List<Cell> segment, List<Integer> positions, int fixed, Axes axis) {
         int[] weights = computeWeights(segment.toArray(new Cell[0]));
-    
-        // (Cas a) Trouver le plus grand préfixe négatif
-        int x;
-        for (x = 0; x < weights.length; x++) {
-            if (weights[x] < 0) break;
+        // Cas d'un décalage négatif (vers la gauche ou vers le haut)
+        int index;
+        for (index = 0; index < weights.length; index++) {
+            if (weights[index] < 0)
+                break;
         }
-    
-        if (x < weights.length) {  // Déplacement vers la gauche ou le haut
-            for (int y = 0; y <= x; y++) {
-                int variable = positions.get(y);
-                int newVar = variable - 1;
-    
-                int i = fixed + axis.di() * newVar;
-                int j = fixed + axis.dj() * newVar;
-    
-                if (isValidPosition(i, j) && board[i][j] == null) {
-                    board[i][j] = board[fixed + axis.di() * variable][fixed + axis.dj() * variable];
-                    board[fixed + axis.di() * variable][fixed + axis.dj() * variable] = null;
+        
+        if (index < weights.length) {  // Déplacement vers la gauche ou le haut
+            for (int posIndex = 0; posIndex <= index; posIndex++) {
+                int pos = positions.get(posIndex);
+                int newPos = pos - 1;
+                if(axis == Axes.HORIZONTAL) {
+                    if (isValidPosition(fixed, newPos) && board[fixed][newPos] == null) {
+                        board[fixed][newPos] = board[fixed][pos];
+                        board[fixed][pos] = null;
+                    }
+                } else {  // vertical
+                    if (isValidPosition(newPos, fixed) && board[newPos][fixed] == null) {
+                        board[newPos][fixed] = board[pos][fixed];
+                        board[pos][fixed] = null;
+                    }
                 }
             }
             return;
         }
-    
-        // (Cas c) Trouver le plus grand préfixe de poids nul
+        
+        // Cas pour un déplacement positif (vers la droite ou vers le bas)
         int lastZeroIndex = -1;
-        for (x = 0; x < weights.length; x++) {
-            if (weights[x] == 0) lastZeroIndex = x;
+        for (index = 0; index < weights.length; index++) {
+            if (weights[index] == 0)
+                lastZeroIndex = index;
         }
-    
-        if (lastZeroIndex == weights.length - 1) return; // (Cas b) Rien ne bouge
-    
-        // Déplacement vers la droite ou le bas
-        for (int y = lastZeroIndex + 1; y < weights.length; y++) {
-            int variable = positions.get(y);
-            int newVar = variable + 1;
-    
-            int i = fixed + axis.di() * newVar;
-            int j = fixed + axis.dj() * newVar;
-    
-            if (isValidPosition(i, j) && board[i][j] == null) {
-                board[i][j] = board[fixed + axis.di() * variable][fixed + axis.dj() * variable];
-                board[fixed + axis.di() * variable][fixed + axis.dj() * variable] = null;
+        
+        if (lastZeroIndex == weights.length - 1)
+            return; // Rien ne bouge
+        
+        for (int posIndex = lastZeroIndex + 1; posIndex < weights.length; posIndex++) {
+            int pos = positions.get(posIndex);
+            int newPos = pos + 1;
+            if(axis == Axes.HORIZONTAL) {
+                if (isValidPosition(fixed, newPos) && board[fixed][newPos] == null) {
+                    board[fixed][newPos] = board[fixed][pos];
+                    board[fixed][pos] = null;
+                }
+            } else {  // vertical
+                if (isValidPosition(newPos, fixed) && board[newPos][fixed] == null) {
+                    board[newPos][fixed] = board[pos][fixed];
+                    board[pos][fixed] = null;
+                }
             }
         }
     }
-
     //l'algorithme de Spinner 
     public void processSpinners() {
         for (int i = 0; i < board.length; i++) {
