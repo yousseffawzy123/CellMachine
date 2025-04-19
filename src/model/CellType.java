@@ -6,8 +6,9 @@ public enum CellType {
         public void action(Cell a) {
             Cell[] t = a.getBoard().getCellAdjacente(a);
             for (Cell cell : t) {
-                if (cell != null && cell.getType() != null) {
-                    a.getBoard().removeCell(a.getX(), a.getY());
+                if (cell != null && (cell.getType() == CellType.PUSH || cell.getType() == CellType.MOVE)) {  
+                    a.getBoard().removeCell(a.getI(), a.getJ()); // Ennemi ne meurt que s'il est touché
+                    System.out.println("❌ Ennemi éliminé à (" + a.getI() + ", " + a.getJ() + ")");
                     break;
                 }
             }
@@ -20,7 +21,7 @@ public enum CellType {
             Cell[] t = a.getBoard().getCellAdjacente(a);
             for (Cell cell : t) {
                 if (cell != null && cell.getType() != null) {
-                    a.getBoard().removeCell(cell.getX(), cell.getY());
+                    a.getBoard().removeCell(cell.getI(), cell.getJ());
                 }
             }
         }
@@ -62,7 +63,21 @@ public enum CellType {
     PUSH_RIGHT {
         @Override
         public void action(Cell a) {
-            a.move(1, 0); // Se déplace vers la droite
+            // Obtenir toutes les cellules adjacentes
+            Cell[] t = a.getBoard().getCellAdjacente(a);
+    
+            for (Cell cell : t) {
+                if (cell != null && cell.getType() == CellType.MOVE) {
+                    // Obtenir la direction du mouvement (dx, dy)
+                    int dx = a.getI() - cell.getI();
+                    int dy = a.getJ() - cell.getJ();
+    
+                    // Tenter de bouger dans la même direction que la cellule MOVE
+                    a.move(dx, dy);
+                    System.out.println(" PUSH déplacé par MOVE à (" + a.getI() + ", " + a.getJ() + ")");
+                    break; // Ne bouge qu'une seule fois par cycle
+                }
+            }
         }
     },
 
@@ -76,26 +91,33 @@ public enum CellType {
     SPINNER_DIRECT {
         @Override
         public void action(Cell a) {
+            // Obtenir toutes les cellules adjacentes
             Cell[] t = a.getBoard().getCellAdjacente(a);
             for (Cell cell : t) {
                 if (cell != null) {
+                    // Faire pivoter la cellule voisine de 90 degrés dans le sens des aiguilles d'une montre
                     cell.rotate(90);
+                    System.out.println("Rotation de la cellule voisine à (" + cell.getI() + ", " + cell.getJ() + ") de 90°");
                 }
             }
         }
     },
-
+    
     SPINNER_INDIRECT {
         @Override
         public void action(Cell a) {
+            // Obtenir toutes les cellules adjacentes
             Cell[] t = a.getBoard().getCellAdjacente(a);
             for (Cell cell : t) {
                 if (cell != null) {
+                    // Faire pivoter la cellule voisine de 90 degrés dans le sens inverse des aiguilles d'une montre
                     cell.rotate(-90);
+                    System.out.println("Rotation indirecte de la cellule voisine à (" + cell.getI() + ", " + cell.getJ() + ") de -90°");
                 }
             }
         }
     },
+    
 
     GENERATOR {
         @Override
