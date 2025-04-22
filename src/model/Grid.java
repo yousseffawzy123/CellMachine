@@ -87,8 +87,11 @@ public class Grid {
  
     public void moveCell(int i, int j, int newI, int newJ) {
         if (isValidPosition(newI, newJ) && board[i][j] != null && board[i][j].isMovable()) {
-            board[newI][newJ] = board[i][j];
-            board[i][j] = null;
+            Cell cell = board[i][j];
+            board[newI][newJ] = cell; // Déplace la cellule dans la grille
+            board[i][j] = null; // Vide l'ancienne position
+            cell.setI(newI); // Met à jour la position interne de la cellule
+            cell.setJ(newJ);
         }
     }
 
@@ -398,8 +401,6 @@ public class Grid {
             }
         }
     }
-    
-    
     
 }
 
