@@ -55,11 +55,9 @@ public class Grid {
         return null;
     }
 
-    public void removeCell(int i, int j) {
-        if (isValidPosition(i, j) && board[i][j] != null) {
-            System.out.println("Suppression de la cellule à (" + i + ", " + j + ")");
-            board[i][j].supprimer(); // Appelle la méthode de suppression de la cellule
-            board[i][j] = null; // Supprime la cellule de la grille
+    public void removeCell(int i , int j ){
+        if(isValidPosition(i,j)){
+            board[i][j] = null;
         }
     }
     

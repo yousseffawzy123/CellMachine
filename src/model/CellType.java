@@ -86,32 +86,10 @@ public enum CellType {
     MOVE {
         @Override
         public void action(Cell a) {
-            // Calculer la nouvelle position
-            int newI = a.getI() + 1; // Déplacement vers le bas
-            int newJ = a.getJ(); // Même colonne
-    
-            // Vérifier si la position cible est valide
-            if (a.getBoard().isValidPosition(newI, newJ)) {
-                Cell targetCell = a.getBoard().getCell(newI, newJ);
-    
-                // Log pour vérifier la cellule cible
-                System.out.println("MOVE agit à (" + a.getI() + ", " + a.getJ() + ")");
-                System.out.println("Cible à (" + newI + ", " + newJ + ") : " + (targetCell != null ? targetCell.getType() : "vide"));
-    
-                // Si la cellule cible est une cellule ennemie, la supprimer
-                if (targetCell != null && targetCell.getType() == CellType.ENEMY) {
-                    a.getBoard().removeCell(newI, newJ);
-                    System.out.println("Cellule ennemie supprimée par MOVE à (" + newI + ", " + newJ + ")");
-                }
-    
-                // Si la cellule cible est vide, déplacer la cellule MOVE
-                if (targetCell == null) {
-                    a.move(1, 0);
-                    System.out.println("MOVE déplacé à (" + a.getI() + ", " + a.getJ() + ")");
-                }
-            }
+            a.move(1, 0);
         }
     },
+
 
     SPINNER_DIRECT {
         @Override
