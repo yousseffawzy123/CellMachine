@@ -41,6 +41,17 @@ public class LevelLoader {
         grid.addCell(new Cell(CellType.SPINNER_DIRECT, 4, 2, 0, grid), 4, 2);
         grid.addCell(new Cell(CellType.MOVE, 2, 2, 0, grid), 2, 2);
         grid.addCell(new Cell(CellType.ENEMY, 7, 4, 0, grid), 7, 4);
+    
+        // Vérification des cellules ennemies après le chargement
+        System.out.println("Vérification des cellules ennemies après le chargement du niveau 1 :");
+        for (int i = 0; i < grid.getHeight(); i++) {
+            for (int j = 0; j < grid.getWidth(); j++) {
+                Cell cell = grid.getCell(i, j);
+                if (cell != null && cell.getType() == CellType.ENEMY) {
+                    System.out.println("Cellule ennemie détectée à (" + i + ", " + j + ")");
+                }
+            }
+        }
     }
 
     // Méthode pour charger le Niveau 2
@@ -90,6 +101,7 @@ public class LevelLoader {
         grid.addCell(new Cell(CellType.MOVE, 3, 4, 0, grid), 3, 4);
         grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
     }
+    
 }
 
 

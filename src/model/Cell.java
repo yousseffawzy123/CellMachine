@@ -75,9 +75,9 @@ public class Cell {
         }
     }
     
-    //supprimer une cellule
-    public void supprimer(){
-        this.type=null;
+    public void supprimer() {
+        System.out.println("Suppression de la cellule de type " + type + " à (" + i + ", " + j + ")");
+        this.type = null;
     }
     
 }

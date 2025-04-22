@@ -4,10 +4,12 @@ public enum CellType {
     ENEMY {
         @Override
         public void action(Cell a) {
+            // Vérifie les cellules adjacentes
             Cell[] t = a.getBoard().getCellAdjacente(a);
             for (Cell cell : t) {
-                if (cell != null && (cell.getType() == CellType.PUSH || cell.getType() == CellType.MOVE)) {  
-                    a.getBoard().removeCell(a.getI(), a.getJ()); // Ennemi ne meurt que s'il est touché
+                if (cell != null && (cell.getType() == CellType.PUSH_RIGHT || cell.getType() == CellType.PUSH_LEFT || cell.getType() == CellType.MOVE)) {
+                    // Supprime l'ennemi s'il est touché par PUSH_RIGHT, PUSH_LEFT ou MOVE
+                    a.getBoard().removeCell(a.getI(), a.getJ());
                     System.out.println("❌ Ennemi éliminé à (" + a.getI() + ", " + a.getJ() + ")");
                     break;
                 }
@@ -84,7 +86,30 @@ public enum CellType {
     MOVE {
         @Override
         public void action(Cell a) {
-            a.move(1, 0);
+            // Calculer la nouvelle position
+            int newI = a.getI() + 1; // Déplacement vers le bas
+            int newJ = a.getJ(); // Même colonne
+    
+            // Vérifier si la position cible est valide
+            if (a.getBoard().isValidPosition(newI, newJ)) {
+                Cell targetCell = a.getBoard().getCell(newI, newJ);
+    
+                // Log pour vérifier la cellule cible
+                System.out.println("MOVE agit à (" + a.getI() + ", " + a.getJ() + ")");
+                System.out.println("Cible à (" + newI + ", " + newJ + ") : " + (targetCell != null ? targetCell.getType() : "vide"));
+    
+                // Si la cellule cible est une cellule ennemie, la supprimer
+                if (targetCell != null && targetCell.getType() == CellType.ENEMY) {
+                    a.getBoard().removeCell(newI, newJ);
+                    System.out.println("Cellule ennemie supprimée par MOVE à (" + newI + ", " + newJ + ")");
+                }
+    
+                // Si la cellule cible est vide, déplacer la cellule MOVE
+                if (targetCell == null) {
+                    a.move(1, 0);
+                    System.out.println("MOVE déplacé à (" + a.getI() + ", " + a.getJ() + ")");
+                }
+            }
         }
     },
 
