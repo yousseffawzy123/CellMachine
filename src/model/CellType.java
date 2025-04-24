@@ -4,14 +4,13 @@ public enum CellType {
     ENEMY {
         @Override
         public void action(Cell a) {
-            // Vérifie les cellules adjacentes
-            Cell[] t = a.getBoard().getCellAdjacente(a);
-            for (Cell cell : t) {
-                if (cell != null && (cell.getType() == CellType.PUSH_RIGHT || cell.getType() == CellType.PUSH_LEFT || cell.getType() == CellType.MOVE)) {
-                    // Supprime l'ennemi s'il est touché par PUSH_RIGHT, PUSH_LEFT ou MOVE
+            // Vérifie si une cellule est exactement sur la même case que l'ennemi
+            Cell cell = a.getBoard().getCell(a.getI(), a.getJ());
+            if (cell != null) {
+                // Vérifie si la cellule sur la même case est de type PUSH_RIGHT, PUSH_LEFT ou MOVE
+                if (cell.getType() == CellType.PUSH_RIGHT || cell.getType() == CellType.PUSH_LEFT || cell.getType() == CellType.MOVE) {
                     a.getBoard().removeCell(a.getI(), a.getJ());
-                    System.out.println("❌ Ennemi éliminé à (" + a.getI() + ", " + a.getJ() + ")");
-                    break;
+                    System.out.println("❌ Ennemi éliminé par " + cell.getType() + " à (" + a.getI() + ", " + a.getJ() + ")");
                 }
             }
         }
