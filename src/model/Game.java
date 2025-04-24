@@ -8,10 +8,18 @@ public class Game {
     }
 
     public void startExecutionPhase() {
-        //boucle principale du jeu
         while (!isGameOver()) {
             executeCycle();
+            try {
+                Thread.sleep(1000); // Pour ralentir un peu la boucle
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
         }
+        System.out.println("🎉 Victoire ! Tous les ennemis ont été détruits.");
+        javax.swing.SwingUtilities.invokeLater(() ->
+            javax.swing.JOptionPane.showMessageDialog(null, "🎉 Victoire ! Tous les ennemis ont été détruits !")
+        );
     }
 
     private void executeCycle() {
@@ -21,8 +29,15 @@ public class Game {
     }
 
     private boolean isGameOver() {
-        //check si toutes les cellules ENEMY sont détruites
-        return false;  //À implémenter
+        for (int i = 0; i < grid.getWidth(); i++) {
+            for (int j = 0; j < grid.getHeight(); j++) {
+                Cell cell = grid.getCell(i, j);
+                if (cell != null && cell.getType() == CellType.ENEMY) {
+                    return false;  // Un ennemi est encore présent
+                }
+            }
+        }
+        return true;  // Plus aucun ennemi → partie terminée
     }
 
     public static void main(String[] args) {
