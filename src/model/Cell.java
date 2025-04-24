@@ -29,14 +29,25 @@ public class Cell {
         return grid;
     }
 
-    public void move(int dx, int dy){
-        int newX = i + dx ;
-        int newY = j + dy ;
-        if(grid.isValidPosition(newX,newY) && grid.getCell(newX,newY) == null ){
-            grid.moveCell(i, j, newX, newY);
-            this.i = newX;
-            this.j = newY;
-            
+    public void move(int dx, int dy) {
+        int newX = i + dx;
+        int newY = j + dy;
+    
+        if (grid.isValidPosition(newX, newY)) {
+            Cell targetCell = grid.getCell(newX, newY);
+    
+            // Si la cellule cible est un ennemi, supprimez-la
+            if (targetCell != null && targetCell.getType() == CellType.ENEMY) {
+                grid.removeCell(newX, newY);
+                System.out.println("❌ Ennemi éliminé par " + this.getType() + " à (" + newX + ", " + newY + ")");
+            }
+    
+            // Déplacer la cellule si la case est vide ou si elle contenait un ennemi
+            if (targetCell == null || targetCell.getType() == CellType.ENEMY) {
+                grid.moveCell(i, j, newX, newY);
+                this.i = newX;
+                this.j = newY;
+            }
         }
     }
 
@@ -75,9 +86,11 @@ public class Cell {
         }
     }
     
-    //supprimer une cellule
-    public void supprimer(){
-        this.type=null;
+    public void supprimer() {
+        System.out.println("Suppression de la cellule de type " + type + " à (" + i + ", " + j + ")");
+        this.type = null;
     }
     
 }
+
+

@@ -182,10 +182,10 @@ public class CellMachineUI extends JFrame {
 
     private void loadCellImages() {
         cellImages = new HashMap<>();
-        cellImages.put(CellType.MOVE, loadImage("src/Images/mover.png"));
-        cellImages.put(CellType.SPINNER_DIRECT, loadImage("src/Images/spinner.png"));
-        cellImages.put(CellType.PUSH_RIGHT, loadImage("src/Images/push.png"));
-        cellImages.put(CellType.ENEMY, loadImage("src/Images/enemy.png"));
+        cellImages.put(CellType.MOVE, loadImage("Images/mover.png"));
+        cellImages.put(CellType.SPINNER_DIRECT, loadImage("Images/spinner.png"));
+        cellImages.put(CellType.PUSH_RIGHT, loadImage("Images/push.png"));
+        cellImages.put(CellType.ENEMY, loadImage("Images/enemy.png"));
     }
 
     private Image loadImage(String path) {
@@ -247,4 +247,3 @@ public class CellMachineUI extends JFrame {
         });
     }
 }
-
