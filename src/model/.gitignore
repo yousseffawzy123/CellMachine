@@ -1,23 +1,2 @@
-/Axes.class
-/Cell.class
-/CellMachineUI$1.class
-/CellMachineUI$2.class
-/CellMachineUI$3.class
-/CellMachineUI$4.class
-/CellMachineUI.class
-/CellType$1.class
-/CellType$10.class
-/CellType$11.class
-/CellType$12.class
-/CellType$2.class
-/CellType$3.class
-/CellType$4.class
-/CellType$5.class
-/CellType$6.class
-/CellType$7.class
-/CellType$8.class
-/CellType$9.class
-/CellType.class
-/Game.class
-/Grid.class
-/LevelLoader.class
+# .gitignore
+/bin/
