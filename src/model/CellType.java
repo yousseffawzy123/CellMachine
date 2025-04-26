@@ -4,10 +4,12 @@ public enum CellType {
     ENEMY {
         @Override
         public void action(Cell a) {
+            // Vérifie les cellules adjacentes
             Cell[] t = a.getBoard().getCellAdjacente(a);
             for (Cell cell : t) {
-                if (cell != null && (cell.getType() == CellType.PUSH_RIGHT || cell.getType() == CellType.MOVE)) {  
-                    a.getBoard().removeCell(a.getI(), a.getJ()); // Ennemi ne meurt que s'il est touché
+                if (cell != null && (cell.getType() == CellType.PUSH_RIGHT || cell.getType() == CellType.PUSH_LEFT || cell.getType() == CellType.MOVE)) {
+                    // Supprime l'ennemi s'il est touché par PUSH_RIGHT, PUSH_LEFT ou MOVE
+                    a.getBoard().removeCell(a.getI(), a.getJ());
                     System.out.println("❌ Ennemi éliminé à (" + a.getI() + ", " + a.getJ() + ")");
                     break;
                 }
@@ -88,6 +90,7 @@ public enum CellType {
         }
     },
 
+
     SPINNER_DIRECT {
         @Override
         public void action(Cell a) {
@@ -128,3 +131,4 @@ public enum CellType {
 
     public abstract void action(Cell a);
 }
+

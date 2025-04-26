@@ -55,12 +55,17 @@ public class Grid {
         return null;
     }
 
-    public void removeCell(int i , int j ){
-        if(isValidPosition(i,j)){
-            board[i][j] = null;
+    public void removeCell(int i, int j) {
+        if (isValidPosition(i, j)) {
+            System.out.println("Suppression de la cellule à (" + i + ", " + j + ")");
+            board[i][j] = null;  // Supprime la cellule de la grille
+        } else {
+            System.out.println("Position invalide pour suppression à (" + i + ", " + j + ")");
         }
     }
-
+    
+    
+    
     /** Retourne un tableau contenant les cellules adjacentes à une cellule donnée */
     public Cell[] getCellAdjacente(Cell a) {
         Cell[] t = new Cell[4];
@@ -87,8 +92,11 @@ public class Grid {
  
     public void moveCell(int i, int j, int newI, int newJ) {
         if (isValidPosition(newI, newJ) && board[i][j] != null && board[i][j].isMovable()) {
-            board[newI][newJ] = board[i][j];
-            board[i][j] = null;
+            Cell cell = board[i][j];
+            board[newI][newJ] = cell; // Déplace la cellule dans la grille
+            board[i][j] = null; // Vide l'ancienne position
+            cell.setI(newI); // Met à jour la position interne de la cellule
+            cell.setJ(newJ);
         }
     }
 
@@ -166,14 +174,15 @@ public class Grid {
     //déplace les cellules 
     private void moveSegment(List<Cell> segment, List<Integer> positions, int fixed, Axes axis) {
         int[] weights = computeWeights(segment.toArray(new Cell[0]));
-        
-        // Cas pour un déplacement négatif (vers la gauche pour horizontal ou vers le haut pour vertical)
         int index = 0;
+    
+        // Cas pour un déplacement négatif (vers la gauche pour horizontal ou vers le haut pour vertical)
         for (; index < weights.length; index++) {
             if (weights[index] < 0) {
                 break;
             }
         }
+    
         if (index < weights.length) {  // Au moins un élément à déplacer vers la gauche/haut
             for (int posIndex = 0; posIndex <= index; posIndex++) {
                 int pos = positions.get(posIndex);
@@ -231,6 +240,7 @@ public class Grid {
             }
         }
     }
+    
     //l'algorithme de Spinner 
     public void processSpinners() {
         // Map pour stocker, pour chaque cellule, l'incrément de rotation à appliquer
@@ -391,6 +401,7 @@ public class Grid {
                 }
             }
         }
+    
         // Exécuter l'action de chaque cellule du snapshot une seule fois
         for (Cell c : initialCells) {
             if (c != null && c.getBoard() == this) {
@@ -400,5 +411,6 @@ public class Grid {
     }
     
     
-    
 }
+
+

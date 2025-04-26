@@ -66,12 +66,18 @@ public class Cell {
     }
     
     //Executer l'action d'une cellule
-    public void executerAction(){
-        type.action(this);
+    public void executerAction() {
+        System.out.println("Exécution de l'action pour la cellule à (" + i + ", " + j + ")");
+        if (type != null) {
+            type.action(this);
+        } else {
+            System.out.println("Aucune action définie pour ce type de cellule.");
+        }
     }
-    //supprimer une cellule
-    public void supprimer(){
-        this.type=null;
+    
+    public void supprimer() {
+        System.out.println("Suppression de la cellule de type " + type + " à (" + i + ", " + j + ")");
+        this.type = null;
     }
     
 }
