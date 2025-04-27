@@ -133,12 +133,29 @@ public class CellMachineUI extends JFrame {
                     grid.executerToutesLesActions();
                     gamePanel.repaint();
                     System.out.println("Cycle exécuté !");
+            
+                    // Vérifier la fin du jeu
+                    if (isGameOver()) {
+                        gameTimer.stop();
+                        JOptionPane.showMessageDialog(CellMachineUI.this, "🎉 Victoire ! Tous les ennemis ont été détruits !");
+                    }
                 }
             });
         }
         
         // Démarrer le timer
         gameTimer.start();
+    }
+    private boolean isGameOver() {
+        for (int i = 0; i < grid.getWidth(); i++) {
+            for (int j = 0; j < grid.getHeight(); j++) {
+                Cell cell = grid.getCell(i, j);
+                if (cell != null && cell.getType() == CellType.ENEMY) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private void addMouseListeners() {
@@ -182,10 +199,10 @@ public class CellMachineUI extends JFrame {
 
     private void loadCellImages() {
         cellImages = new HashMap<>();
-        cellImages.put(CellType.MOVE, loadImage("Images/mover.png"));
-        cellImages.put(CellType.SPINNER_DIRECT, loadImage("Images/spinner.png"));
-        cellImages.put(CellType.PUSH_RIGHT, loadImage("Images/push.png"));
-        cellImages.put(CellType.ENEMY, loadImage("Images/enemy.png"));
+        cellImages.put(CellType.MOVE, loadImage("src/Images/mover.png"));
+        cellImages.put(CellType.SPINNER_DIRECT, loadImage("src/Images/spinner.png"));
+        cellImages.put(CellType.PUSH_RIGHT, loadImage("src/Images/push.png"));
+        cellImages.put(CellType.ENEMY, loadImage("src/Images/enemy.png"));
     }
 
     private Image loadImage(String path) {

@@ -60,7 +60,7 @@ public class Grid {
             board[i][j] = null;
         }
     }
-
+    
     /** Retourne un tableau contenant les cellules adjacentes à une cellule donnée */
     public Cell[] getCellAdjacente(Cell a) {
         Cell[] t = new Cell[4];
