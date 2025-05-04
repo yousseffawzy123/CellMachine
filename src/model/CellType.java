@@ -85,7 +85,15 @@ public enum CellType {
     MOVE {
         @Override
         public void action(Cell a) {
-            a.move(1, 0);
+            int dx = 0;
+            int dy = 0;
+            switch (a.getOrientation()) {
+                case 0 -> dx = 1; //vers la droite
+                case 90 -> dy = 1; //vers le bas
+                case 180 -> dx = -1; //vers la gauche
+                case 270 -> dy = -1; //vers le haut
+            }
+            a.move(dx, dy);
         }
     },
 
@@ -94,16 +102,16 @@ public enum CellType {
         @Override
         public void action(Cell a) {
             // Obtenir toutes les cellules adjacentes
-            Cell[] t = a.getBoard().getCellAdjacente(a);
-            for (Cell cell : t) {
-                if (cell != null) {
-                    // Faire pivoter la cellule voisine de 90 degrés dans le sens des aiguilles d'une montre
+            Cell[] adjacent = a.getBoard().getCellAdjacente(a);
+            for (Cell cell : adjacent) {
+                if (cell != null && cell.getType() == CellType.MOVE) {
+                    // Faire pivoter la cellule voisine de 90 degrés
                     cell.rotate(90);
-                    System.out.println("Rotation de la cellule voisine à (" + cell.getI() + ", " + cell.getJ() + ") de 90°");
                 }
             }
         }
-    },
+    }
+    ,
     
     SPINNER_INDIRECT {
         @Override
