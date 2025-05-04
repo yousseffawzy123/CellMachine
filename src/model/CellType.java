@@ -104,14 +104,13 @@ public enum CellType {
             // Obtenir toutes les cellules adjacentes
             Cell[] adjacent = a.getBoard().getCellAdjacente(a);
             for (Cell cell : adjacent) {
-                if (cell != null && cell.getType() == CellType.MOVE) {
+                if (cell != null && cell.isMovable()) {
                     // Faire pivoter la cellule voisine de 90 degrés
                     cell.rotate(90);
                 }
             }
         }
-    }
-    ,
+    },
     
     SPINNER_INDIRECT {
         @Override
