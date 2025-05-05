@@ -1,35 +1,27 @@
-package model;
+package controller;
 
 import javax.swing.SwingUtilities;
+import view.CellMachineUI;
+import model.Grid;
+import model.Cell;
+import model.CellType;
+
 
 public class LevelLoader {
 
-    public static void loadLevel(int levelNumber) {  
-        System.out.println("Chargement du Niveau: " + levelNumber);
-
-        SwingUtilities.invokeLater(() -> {
-            try {
-                CellMachineUI ui = new CellMachineUI();
-
-                switch (levelNumber) {
-                    case 1 -> chargerNiveau1(ui);
-                    case 2 -> chargerNiveau2(ui);
-                    case 3 -> chargerNiveau3(ui);
-                    case 4 -> chargerNiveau4(ui);
-                    case 5 -> chargerNiveau5(ui);
-                    default -> throw new IllegalArgumentException("Niveau inconnu: " + levelNumber);
-                }
-                ui.addPlayButton();
-                ui.repaint();
-                ui.setVisible(true);
-
-                System.out.println("Niveau " + levelNumber + " chargé avec succès");
-            } catch (Exception e) {
-                System.err.println("Erreur lors du chargement du niveau: " + e.getMessage());
-                e.printStackTrace();
-            }
-        });
+    public static void loadLevel(CellMachineUI ui, int levelNumber) {
+    // on ne crée plus de nouvelle fenêtre, on réutilise celle qu'on nous passe
+    switch (levelNumber) {
+      case 1 -> chargerNiveau1(ui);
+      case 2 -> chargerNiveau2(ui);
+      case 3 -> chargerNiveau3(ui);
+      case 4 -> chargerNiveau4(ui);
+      case 5 -> chargerNiveau5(ui);
+      default -> throw new IllegalArgumentException("Niveau inconnu: " + levelNumber);
     }
+    ui.addPlayButton();
+    ui.repaint();
+}
 
     // Méthode pour charger le Niveau 1
     private static void chargerNiveau1(CellMachineUI ui) {

@@ -1,7 +1,8 @@
 package model;
+import model.CellType;
 
 public class Cell {
-    public CellType type;
+    private CellType type;
     private int i, j;
     private int orientation;
     private Grid grid;

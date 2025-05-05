@@ -1,4 +1,12 @@
-package model;
+package view;
+
+import model.Game;
+import model.Grid;
+import model.Cell;
+import model.CellType;
+
+import controller.LevelLoader;
+
 
 import java.awt.*;
 import java.awt.event.ActionListener;
@@ -12,9 +20,10 @@ import java.awt.geom.AffineTransform;
 import java.awt.Graphics2D;
 
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+
 
 public class CellMachineUI extends JFrame {
+    private Game game;
     private CardLayout cardLayout;
     private JPanel mainPanel;
     private JPanel gamePanel;
@@ -90,7 +99,7 @@ public class CellMachineUI extends JFrame {
 
     // Méthode pour afficher les boutons de sélection de niveau
     private void afficherSelectionNiveau() {
-        mainPanel.removeAll();
+
         JPanel levelPanel = new JPanel(null);
         levelPanel.setPreferredSize(new Dimension(800, 600));
 
@@ -98,7 +107,10 @@ public class CellMachineUI extends JFrame {
             int numeroNiveau = i;
             JButton boutonNiveau = new JButton("Niv " + i);
             boutonNiveau.setBounds(100 + (i - 1) * 120, 250, 80, 30);
-            boutonNiveau.addActionListener(e -> LevelLoader.loadLevel(numeroNiveau));
+            boutonNiveau.addActionListener(e -> {
+                    int lvl = Integer.parseInt(((JButton)e.getSource()).getText().split(" ")[1]);
+                    LevelLoader.loadLevel(this, lvl);
+                });
             levelPanel.add(boutonNiveau);
         }
 
@@ -182,8 +194,8 @@ public class CellMachineUI extends JFrame {
                     int newY = e.getY() / 50;
 
                     if (grid.isValidPosition(newX, newY) && grid.getCell(newX, newY) == null) {
-                        if (newX >= grid.ZoneJoueurXdebut && newX <= grid.ZoneJoueurXfin &&
-                            newY >= grid.ZoneJoueurYdebut && newY <= grid.ZoneJoueurYfin &&
+                        if (newX >= grid.getZoneJoueurXdebut() && newX <= grid.getZoneJoueurXfin() &&
+                            newY >= grid.getZoneJoueurYdebut() && newY <= grid.getZoneJoueurYfin() &&
                             grid.ZoneJoueur(selectedCell)) {
                             
                             grid.moveCell(originalX, originalY, newX, newY);
@@ -226,8 +238,8 @@ public class CellMachineUI extends JFrame {
         for (int x = 0; x < grid.getWidth(); x++) {
             for (int y = 0; y < grid.getHeight(); y++) {
                 // Fond de la cellule : zone du joueur en clair, le reste en foncé
-                if (x >= grid.ZoneJoueurXdebut && x <= grid.ZoneJoueurXfin &&
-                    y >= grid.ZoneJoueurYdebut && y <= grid.ZoneJoueurYfin) {
+                if (x >= grid.getZoneJoueurXdebut() && x <= grid.getZoneJoueurXfin() &&
+                    y >= grid.getZoneJoueurYdebut() && y <= grid.getZoneJoueurYfin()) {
                     g2d.setColor(Color.LIGHT_GRAY);
                 } else {
                     g2d.setColor(Color.DARK_GRAY);
