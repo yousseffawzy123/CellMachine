@@ -36,38 +36,78 @@ public class CellMachineUI extends JFrame {
     // Map pour stocker les images des cellules
     private Map<CellType, Image> cellImages;
 
+    
     public CellMachineUI() {
         setTitle("Cell Machine");
         setSize(800, 600);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        grid = new Grid(10, 10); // Créer la grille
+        grid = new Grid(10, 10);
         loadCellImages();
 
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
 
-        // Charger les images des différentes cellules
-        loadCellImages();
+        // === IMAGE DE FOND POUR LE MENU ===
+        ImageIcon backgroundImage = new ImageIcon("src/Images/background.jpeg");
 
-        // Menu principal
-        JPanel menuPanel = new JPanel();
-        menuPanel.setLayout(new BoxLayout(menuPanel, BoxLayout.Y_AXIS));
+        JPanel menuPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                g.drawImage(backgroundImage.getImage(), 0, 0, getWidth(), getHeight(), this);
+            }
+        };
+        menuPanel.setLayout(new BorderLayout());
+        menuPanel.setOpaque(false);
+
+        // === TITRE EN HAUT ===
+        JLabel titleLabel = new JLabel("Cell Machine", SwingConstants.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 36));
+        titleLabel.setForeground(Color.DARK_GRAY);
+        titleLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+        menuPanel.add(titleLabel, BorderLayout.NORTH);
+
+        // === PANNEAU CENTRAL POUR LES BOUTONS ===
+        JPanel centerPanel = new JPanel();
+        centerPanel.setOpaque(false);
+        centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
 
         JButton playButton = new JButton("Play");
-        JButton quitButton = new JButton("Quit");
-
+        playButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        playButton.setBackground(Color.DARK_GRAY);
+        playButton.setForeground(Color.WHITE);
+        playButton.setFocusPainted(false);
+        playButton.setFont(new Font("Arial", Font.BOLD, 20));
+        playButton.setPreferredSize(new Dimension(200, 50));  // largeur x hauteur
+        playButton.setMaximumSize(new Dimension(200, 50));    // limite la taille à 200x50
+        playButton.setMargin(new Insets(10, 20, 10, 20));      // marges internes
         playButton.addActionListener(e -> afficherSelectionNiveau());
+
+        JButton quitButton = new JButton("Quit");
+        quitButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        quitButton.setBackground(Color.DARK_GRAY);
+        quitButton.setForeground(Color.WHITE);
+        quitButton.setFocusPainted(false);
+        quitButton.setFont(new Font("Arial", Font.BOLD, 20));
+        quitButton.setPreferredSize(new Dimension(200, 50));
+        quitButton.setMaximumSize(new Dimension(200, 50));
+        quitButton.setMargin(new Insets(10, 20, 10, 20));
         quitButton.addActionListener(e -> System.exit(0));
 
-        menuPanel.add(playButton);
-        menuPanel.add(quitButton);
+        centerPanel.add(Box.createVerticalGlue());
+        centerPanel.add(playButton);
+        centerPanel.add(Box.createVerticalStrut(10));
+        centerPanel.add(quitButton);
+        centerPanel.add(Box.createVerticalGlue());
 
-        // Ajouter le menu au mainPanel
+        menuPanel.add(centerPanel, BorderLayout.CENTER);
+
+        // === AJOUT AU PANEL PRINCIPAL ===
         mainPanel.add(menuPanel, "Menu");
 
-        // Initialisation du panneau de jeu
+        // === PANEL DE JEU ===
         gamePanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -78,17 +118,12 @@ public class CellMachineUI extends JFrame {
         gamePanel.setPreferredSize(new Dimension(800, 600));
         gamePanel.setLayout(null);
 
-        // Ajout des écouteurs de souris pour déplacer les cellules
         addMouseListeners();
-
-        // Ajouter le panneau de jeu au mainPanel
         mainPanel.add(gamePanel, "Game");
 
-        // Ajouter le mainPanel à la fenêtre
         add(mainPanel);
-        cardLayout.show(mainPanel, "Menu"); // Afficher l'écran du menu au début
+        cardLayout.show(mainPanel, "Menu");
     }
-
     public Grid getGrid() {
         return grid;
     }
@@ -211,11 +246,11 @@ public class CellMachineUI extends JFrame {
 
     private void loadCellImages() {
         cellImages = new HashMap<>();
-<<<<<<<<< Temporary merge branch 1
         cellImages.put(CellType.MOVE, loadImage("src/Images/mover.png"));
         cellImages.put(CellType.SPINNER_DIRECT, loadImage("src/Images/spinner.png"));
         cellImages.put(CellType.PUSH_RIGHT, loadImage("src/Images/push.png"));
         cellImages.put(CellType.ENEMY, loadImage("src/Images/enemy.png"));
+        cellImages.put(CellType.GENERATOR, loadImage("src/Images/generator.png"));
     }
 
     private Image loadImage(String path) {

@@ -36,3 +36,9 @@ Rapport 13/03/2025 :
 2) Youssef + Sofienne + Mohamed : - On a commencé l'implémentation graphique
                                   - Déplacement des cellules sur le Grid 
         
+Rapport 05/05/2025
+1 Youssef :fixer le boutton go et le bien placer;
+2 Said :editteur des niveaux et faire apparaitre un message gagne
+3 Sofiane: fixer les bug des ennemy 
+4 Mohamad : fixer les spinner et les pushers
+5 Leo : les cellules generateur 

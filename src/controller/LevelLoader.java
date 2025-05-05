@@ -1,10 +1,9 @@
 package controller;
 
-import javax.swing.SwingUtilities;
-import view.CellMachineUI;
-import model.Grid;
 import model.Cell;
 import model.CellType;
+import model.Grid;
+import view.CellMachineUI;
 
 
 public class LevelLoader {
@@ -32,11 +31,7 @@ public class LevelLoader {
         grid.addCell(new Cell(CellType.PUSH_RIGHT, 3, 4, 0, grid), 3, 4);
         grid.addCell(new Cell(CellType.SPINNER_DIRECT, 4, 2, 0, grid), 4, 2);
         grid.addCell(new Cell(CellType.MOVE, 2, 2, 0, grid), 2, 2);
-<<<<<<<<< Temporary merge branch 1
-        grid.addCell(new Cell(CellType.ENEMY, 7, 4, 0, grid), 7, 4);
-=========
         grid.addCell(new Cell(CellType.ENEMY, 7, 4, 0, grid), 7, 4);     
->>>>>>>>> Temporary merge branch 2
     }
 
     // Méthode pour charger le Niveau 2
@@ -87,12 +82,5 @@ public class LevelLoader {
         grid.addCell(new Cell(CellType.MOVE, 3, 4, 0, grid), 3, 4);
         grid.addCell(new Cell(CellType.ENEMY, 7, 4, 0, grid), 7, 4);
     }
-<<<<<<<<< Temporary merge branch 1
+
 }
-
-=========
-    
-}
-
-
->>>>>>>>> Temporary merge branch 2
