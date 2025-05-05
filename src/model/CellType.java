@@ -70,7 +70,21 @@ public enum CellType {
     PUSH_RIGHT {
         @Override
         public void action(Cell a) {
-            //ne fait rien, en attente d'etre pousser
+            // Obtenir toutes les cellules adjacentes
+            Cell[] t = a.getBoard().getCellAdjacente(a);
+    
+            for (Cell cell : t) {
+                if (cell != null && cell.getType() == CellType.MOVE) {
+                    // Obtenir la direction du mouvement (dx, dy)
+                    int dx = a.getI() - cell.getI();
+                    int dy = a.getJ() - cell.getJ();
+    
+                    // Tenter de bouger dans la même direction que la cellule MOVE
+                    a.move(dx, dy);
+                    System.out.println(" PUSH déplacé par MOVE à (" + a.getI() + ", " + a.getJ() + ")");
+                    break; // Ne bouge qu'une seule fois par cycle
+                }
+            }
         }
     },
 
@@ -109,6 +123,7 @@ public enum CellType {
                 if (cell != null && cell.isMovable()) {
                     // Faire pivoter la cellule voisine de 90 degrés
                     cell.rotate(90);
+                    System.out.println("Rotation de la cellule voisine à (" + cell.getI() + ", " + cell.getJ() + ") de 90°");
                 }
             }
         }

@@ -307,7 +307,7 @@ public class Grid {
         Cell cellDroite = null;
         switch (orientation){
             case 0 :
-                cellDroite = a.getBoard().getCellAdjacente(a)[0];//On recupere la cellule à droite en fonction de l'orintation
+                cellDroite = a.getBoard().getCellAdjacente(a)[0];//On recupere la cellule à droite en fonction de l'orientation
                 break;
             case 90 :
                 cellDroite = a.getBoard().getCellAdjacente(a)[3];
@@ -321,8 +321,6 @@ public class Grid {
                 cellDroite = a.getBoard().getCellAdjacente(a)[2];
                 indiceOrientation=2;
                 break;
-            default :
-                break;
         }
         int taille = 0; //compteur taille du segment droit
         while(cellDroite!=null){
@@ -334,13 +332,14 @@ public class Grid {
         for(int i=0;i<taille;i++){
             segmentDroit[i]=cellDroite;
             cellDroite=cellDroite.getBoard().getCellAdjacente(cellDroite)[indiceOrientation];
+            System.out.println("Segment"+i+"type"+segmentDroit[i].getType());
         }
         return segmentDroit;
     }
 
     public boolean segmentIsMovable(Cell[] segment){
         for(int i=0;i<segment.length;i++){
-            if ((segment[i].isMovable()) || (segment[i].getType()==CellType.DIRECTIONAL)&&(segment[i].getOrientation()==90)){
+            if ((segment[i].isMovable()) || (segment[i].getType()==CellType.DIRECTIONAL)&&(segment[i].getOrientation()==0)){
                 return true;
             }
         }
@@ -349,6 +348,7 @@ public class Grid {
 
     public void deplacerSegment(Cell[] segment){
         int orientation = segment[0].getOrientation();
+        System.out.println("GenerateurOrientation ="+orientation);
         for(int i=segment.length-1;i>=0;i--){
             switch(orientation){
                 case 0:
