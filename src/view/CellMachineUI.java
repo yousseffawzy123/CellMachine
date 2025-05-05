@@ -1,14 +1,29 @@
-package model;
+package view;
+
+import model.Game;
+import model.Grid;
+import model.Cell;
+import model.CellType;
+
+import controller.LevelLoader;
+
 
 import java.awt.*;
+import java.awt.event.ActionListener;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 import javax.imageio.ImageIO;
 import javax.swing.*;
+import java.awt.geom.AffineTransform;
+import java.awt.Graphics2D;
+
+import java.awt.event.ActionEvent;
+
 
 public class CellMachineUI extends JFrame {
+    private Game game;
     private CardLayout cardLayout;
     private JPanel mainPanel;
     private JPanel gamePanel;
@@ -16,6 +31,7 @@ public class CellMachineUI extends JFrame {
     private Cell selectedCell = null;
     private int originalX, originalY;
     private JButton goButton;
+    private Timer gameTimer;
 
     // Map pour stocker les images des cellules
     private Map<CellType, Image> cellImages;
@@ -60,6 +76,7 @@ public class CellMachineUI extends JFrame {
             }
         };
         gamePanel.setPreferredSize(new Dimension(800, 600));
+        gamePanel.setLayout(null);
 
         // Ajout des écouteurs de souris pour déplacer les cellules
         addMouseListeners();
@@ -82,7 +99,7 @@ public class CellMachineUI extends JFrame {
 
     // Méthode pour afficher les boutons de sélection de niveau
     private void afficherSelectionNiveau() {
-        mainPanel.removeAll();
+
         JPanel levelPanel = new JPanel(null);
         levelPanel.setPreferredSize(new Dimension(800, 600));
 
@@ -90,7 +107,10 @@ public class CellMachineUI extends JFrame {
             int numeroNiveau = i;
             JButton boutonNiveau = new JButton("Niv " + i);
             boutonNiveau.setBounds(100 + (i - 1) * 120, 250, 80, 30);
-            boutonNiveau.addActionListener(e -> LevelLoader.loadLevel(numeroNiveau));
+            boutonNiveau.addActionListener(e -> {
+                    int lvl = Integer.parseInt(((JButton)e.getSource()).getText().split(" ")[1]);
+                    LevelLoader.loadLevel(this, lvl);
+                });
             levelPanel.add(boutonNiveau);
         }
 
@@ -116,8 +136,38 @@ public class CellMachineUI extends JFrame {
     // Exécute les actions du jeu
     public void playGame() {
         System.out.println("Démarrage du jeu !");
-        grid.executerToutesLesActions();
-        repaint();
+
+        // Si le timer n'a pas été créé ou a été stoppé, on le recrée
+        if (gameTimer == null) {
+            gameTimer = new Timer(1000, new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    grid.executerToutesLesActions();
+                    gamePanel.repaint();
+                    System.out.println("Cycle exécuté !");
+            
+                    // Vérifier la fin du jeu
+                    if (isGameOver()) {
+                        gameTimer.stop();
+                        JOptionPane.showMessageDialog(CellMachineUI.this, "🎉 Victoire ! Tous les ennemis ont été détruits !");
+                    }
+                }
+            });
+        }
+        
+        // Démarrer le timer
+        gameTimer.start();
+    }
+    private boolean isGameOver() {
+        for (int i = 0; i < grid.getWidth(); i++) {
+            for (int j = 0; j < grid.getHeight(); j++) {
+                Cell cell = grid.getCell(i, j);
+                if (cell != null && cell.getType() == CellType.ENEMY) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private void addMouseListeners() {
@@ -144,8 +194,8 @@ public class CellMachineUI extends JFrame {
                     int newY = e.getY() / 50;
 
                     if (grid.isValidPosition(newX, newY) && grid.getCell(newX, newY) == null) {
-                        if (newX >= grid.ZoneJoueurXdebut && newX <= grid.ZoneJoueurXfin &&
-                            newY >= grid.ZoneJoueurYdebut && newY <= grid.ZoneJoueurYfin &&
+                        if (newX >= grid.getZoneJoueurXdebut() && newX <= grid.getZoneJoueurXfin() &&
+                            newY >= grid.getZoneJoueurYdebut() && newY <= grid.getZoneJoueurYfin() &&
                             grid.ZoneJoueur(selectedCell)) {
                             
                             grid.moveCell(originalX, originalY, newX, newY);
@@ -184,26 +234,34 @@ public class CellMachineUI extends JFrame {
 
     private void drawGrid(Graphics g) {
         final int CELL_SIZE = 50;
+        Graphics2D g2d = (Graphics2D) g;
         for (int x = 0; x < grid.getWidth(); x++) {
             for (int y = 0; y < grid.getHeight(); y++) {
-                if (x >= grid.ZoneJoueurXdebut && x <= grid.ZoneJoueurXfin &&
-                    y >= grid.ZoneJoueurYdebut && y <= grid.ZoneJoueurYfin) {
-                    g.setColor(Color.LIGHT_GRAY);
+                // Fond de la cellule : zone du joueur en clair, le reste en foncé
+                if (x >= grid.getZoneJoueurXdebut() && x <= grid.getZoneJoueurXfin() &&
+                    y >= grid.getZoneJoueurYdebut() && y <= grid.getZoneJoueurYfin()) {
+                    g2d.setColor(Color.LIGHT_GRAY);
                 } else {
-                    g.setColor(Color.DARK_GRAY);
+                    g2d.setColor(Color.DARK_GRAY);
                 }
-                g.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
-                g.setColor(Color.white);
-                g.drawRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
-
+                g2d.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+                g2d.setColor(Color.white);
+                g2d.drawRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+    
                 Cell cell = grid.getCell(x, y);
                 if (cell != null) {
                     Image image = cellImages.get(cell.getType());
                     if (image != null) {
-                        g.drawImage(image, x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE, null);
+                        // Appliquer une transformation pour la rotation autour du centre de la cellule
+                        int centerX = x * CELL_SIZE + CELL_SIZE / 2;
+                        int centerY = y * CELL_SIZE + CELL_SIZE / 2;
+                        AffineTransform old = g2d.getTransform();
+                        g2d.rotate(Math.toRadians(cell.getOrientation()), centerX, centerY);
+                        g2d.drawImage(image, x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE, null);
+                        g2d.setTransform(old);
                     } else {
-                        g.setColor(Color.RED);
-                        g.fillRect(x * CELL_SIZE + 5, y * CELL_SIZE + 5, CELL_SIZE - 10, CELL_SIZE - 10);
+                        g2d.setColor(Color.RED);
+                        g2d.fillRect(x * CELL_SIZE + 5, y * CELL_SIZE + 5, CELL_SIZE - 10, CELL_SIZE - 10);
                     }
                 }
             }
@@ -218,4 +276,3 @@ public class CellMachineUI extends JFrame {
         });
     }
 }
-
