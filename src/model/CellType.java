@@ -1,17 +1,21 @@
 package model;
 
+/**
+ * Chaque enum définit l'action exécutée par la cellule au cycle.
+ */
 public enum CellType {
+
     ENEMY {
         @Override
         public void action(Cell a) {
-            // Vérifie si une cellule est exactement sur la même case que l'ennemi
+            // Si un MOVE ou un PUSH est arrivé sur la même case, l'ennemi meurt
             Cell cell = a.getBoard().getCell(a.getI(), a.getJ());
-            if (cell != null) {
-                // Vérifie si la cellule sur la même case est de type PUSH_RIGHT, PUSH_LEFT ou MOVE
-                if (cell.getType() == CellType.PUSH_RIGHT || cell.getType() == CellType.PUSH_LEFT || cell.getType() == CellType.MOVE) {
-                    a.getBoard().removeCell(a.getI(), a.getJ());
-                    System.out.println("❌ Ennemi éliminé par " + cell.getType() + " à (" + a.getI() + ", " + a.getJ() + ")");
-                }
+            if (cell != null &&
+               (cell.getType() == CellType.PUSH || cell.getType() == CellType.MOVE)) {
+                a.getBoard().removeCell(a.getI(), a.getJ());
+                System.out.println("❌ Ennemi éliminé par " 
+                    + cell.getType() 
+                    + " à (" + a.getI() + ", " + a.getJ() + ")");
             }
         }
     },
@@ -19,10 +23,11 @@ public enum CellType {
     TRASH {
         @Override
         public void action(Cell a) {
-            Cell[] t = a.getBoard().getCellAdjacente(a);
-            for (Cell cell : t) {
-                if (cell != null && cell.getType() != null) {
-                    a.getBoard().removeCell(cell.getI(), cell.getJ());
+            // Supprime toutes les cellules adjacentes
+            Cell[] voisins = a.getBoard().getCellAdjacente(a);
+            for (Cell c : voisins) {
+                if (c != null) {
+                    a.getBoard().removeCell(c.getI(), c.getJ());
                 }
             }
         }
@@ -30,12 +35,15 @@ public enum CellType {
 
     WALL {
         @Override
-        public void action(Cell a) {}
+        public void action(Cell a) {
+            // Ne fait rien (bloc immobile)
+        }
     },
 
     DIRECTIONAL {
         @Override
         public void action(Cell a) {
+            // Pousse vers la droite
             a.move(1, 0);
         }
     },
@@ -43,6 +51,7 @@ public enum CellType {
     SLIDE {
         @Override
         public void action(Cell a) {
+            // Pousse horizontalement (droite puis gauche)
             a.move(1, 0);
             a.move(-1, 0);
         }
@@ -51,63 +60,46 @@ public enum CellType {
     PUSH {
         @Override
         public void action(Cell a) {
-        }
-    },
-
-    PUSH_LEFT {
-        @Override
-        public void action(Cell a) {
-            a.move(-1, 0); // Se déplace vers la gauche
-        }
-    },
-    
-    PUSH_RIGHT {
-        @Override
-        public void action(Cell a) {
-            //ne fait rien, en attente d'etre pousser
+            // Ne fait rien de lui-même : c'est MOVE qui le poussera
         }
     },
 
     MOVE {
         @Override
         public void action(Cell a) {
-            int dx = 0;
-            int dy = 0;
+            int dx = 0, dy = 0;
             switch (a.getOrientation()) {
-                case 0 -> dx = 1; //vers la droite
-                case 90 -> dy = 1; //vers le bas
-                case 180 -> dx = -1; //vers la gauche
-                case 270 -> dy = -1; //vers le haut
+                case   0 -> dx =  1;  // droite
+                case  90 -> dy =  1;  // bas
+                case 180 -> dx = -1;  // gauche
+                case 270 -> dy = -1;  // haut
             }
-            int targetX = a.getI() + dx;
-            int targetY = a.getJ() + dy;
-
             Grid grid = a.getBoard();
-            if (grid.isValidPosition(targetX, targetY)) {
-                Cell devant = grid.getCell(targetX, targetY);
-                if (devant != null && devant.getType() == CellType.PUSH_RIGHT) {
-                    devant.move(dx, dy); //pour pousser le push_right si il est devant
+            int tx = a.getI() + dx, ty = a.getJ() + dy;
+
+            // Si on pousse un PUSH devant, on le décale aussi
+            if (grid.isValidPosition(tx, ty)) {
+                Cell devant = grid.getCell(tx, ty);
+                if (devant != null && devant.getType() == CellType.PUSH) {
+                    devant.move(dx, dy);
                 }
             }
+            // Puis on déplace la MOVE
             a.move(dx, dy);
         }
     },
 
-
     SPINNER_DIRECT {
         @Override
         public void action(Cell a) {
-            // Obtenir toutes les cellules adjacentes
-            Cell[] adjacent = a.getBoard().getCellAdjacente(a);
-            for (Cell cell : adjacent) {
-                if (cell != null && cell.isMovable()) {
-                    // Faire pivoter la cellule voisine de 90 degrés
-                    cell.rotate(90);
+            // Tourne chaque cellule adjacente de +90°
+            for (Cell c : a.getBoard().getCellAdjacente(a)) {
+                if (c != null && c.isMovable()) {
+                    c.rotate(90);
                 }
             }
         }
     },
-    
     SPINNER_INDIRECT {
         @Override
         public void action(Cell a) {
@@ -122,14 +114,19 @@ public enum CellType {
             }
         }
     },
-    
+
+
 
     GENERATOR {
         @Override
         public void action(Cell a) {
+            // Délègue au générateur de la grille
             a.getBoard().generationCell(a);
         }
     };
 
+    /**
+     * Action à exécuter pour cette cellule lors d'un cycle.
+     */
     public abstract void action(Cell a);
 }

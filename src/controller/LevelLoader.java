@@ -1,88 +1,86 @@
 package controller;
 
-import javax.swing.SwingUtilities;
 import view.CellMachineUI;
 import model.Grid;
 import model.Cell;
 import model.CellType;
 
+import javax.swing.JOptionPane;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 
+/**
+ * Contrôleur de chargement de niveaux depuis des fichiers .txt
+ */
 public class LevelLoader {
 
+    /**
+     * Lit un fichier texte au format :
+     *   GRID w h
+     *   ZONE xMin xMax yMin yMax
+     *   CELL TYPE i j orientation
+     * et renvoie la Grid correspondante.
+     */
+    public static Grid loadGridFromFile(String filePath) throws IOException {
+        Grid grid = null;
+        try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith("#")) continue;
+                String[] t = line.split("\\s+");
+                switch (t[0]) {
+                    case "GRID" -> {
+                        int w = Integer.parseInt(t[1]);
+                        int h = Integer.parseInt(t[2]);
+                        grid = new Grid(w, h);
+                    }
+                    case "ZONE" -> {
+                        if (grid == null) 
+                            throw new IllegalStateException("ZONE avant GRID dans " + filePath);
+                        int xMin = Integer.parseInt(t[1]);
+                        int xMax = Integer.parseInt(t[2]);
+                        int yMin = Integer.parseInt(t[3]);
+                        int yMax = Integer.parseInt(t[4]);
+                        grid.definirZoneJoueur(xMin, xMax, yMin, yMax);
+                    }
+                    case "CELL" -> {
+                        if (grid == null) 
+                            throw new IllegalStateException("CELL avant GRID dans " + filePath);
+                        // CELL TYPE i j orientation
+                        CellType type = CellType.valueOf(t[1]);
+                        int i   = Integer.parseInt(t[2]);
+                        int j   = Integer.parseInt(t[3]);
+                        int ori = Integer.parseInt(t[4]);
+                        Cell c = new Cell(type, i, j, ori, grid);
+                        grid.addCell(c, i, j);
+                    }
+                    default -> throw new IllegalArgumentException("Ligne inconnue : " + line);
+                }
+            }
+        }
+        if (grid == null) {
+            throw new IllegalStateException("Fichier sans déclaration GRID : " + filePath);
+        }
+        return grid;
+    }
+
+    /**
+     * Charge et affiche dans l'UI un niveau préexistant .
+     */
     public static void loadLevel(CellMachineUI ui, int levelNumber) {
-    // on ne crée plus de nouvelle fenêtre, on réutilise celle qu'on nous passe
-    switch (levelNumber) {
-      case 1 -> chargerNiveau1(ui);
-      case 2 -> chargerNiveau2(ui);
-      case 3 -> chargerNiveau3(ui);
-      case 4 -> chargerNiveau4(ui);
-      case 5 -> chargerNiveau5(ui);
-      default -> throw new IllegalArgumentException("Niveau inconnu: " + levelNumber);
+        String path = "levels/level" + levelNumber + ".txt";
+        try {
+            Grid g = loadGridFromFile(path);
+            ui.setGrid(g);
+            ui.addPlayButton();
+            ui.repaint();
+        } catch (IOException | IllegalArgumentException | IllegalStateException ex) {
+            JOptionPane.showMessageDialog(ui,
+                "Impossible de charger le niveau " + levelNumber + " :\n" + ex.getMessage(),
+                "Erreur de chargement", JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
-    ui.addPlayButton();
-    ui.repaint();
 }
-
-    // Méthode pour charger le Niveau 1
-    private static void chargerNiveau1(CellMachineUI ui) {
-        Grid grid = new Grid(10, 10);
-        ui.setGrid(grid);
-        grid.definirZoneJoueur(0, 4, 0, 9);
-        
-        grid.addCell(new Cell(CellType.PUSH_RIGHT, 2, 5, 0, grid), 2, 5);
-        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 4, 2, 0, grid), 4, 2);
-        grid.addCell(new Cell(CellType.MOVE, 2, 2, 0, grid), 2, 2);
-        grid.addCell(new Cell(CellType.ENEMY, 7, 4, 0, grid), 7, 4);     
-    }
-
-    // Méthode pour charger le Niveau 2
-    private static void chargerNiveau2(CellMachineUI ui) {
-        Grid grid = new Grid(9, 9);
-        ui.setGrid(grid);
-        grid.definirZoneJoueur(0, 4, 1, 5);
-
-        grid.addCell(new Cell(CellType.PUSH_RIGHT, 3, 5, 0, grid), 3, 5);
-        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 2, 2, 0, grid), 2, 2);
-        grid.addCell(new Cell(CellType.MOVE, 1, 5, 0, grid), 1, 5);
-        grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
-    }
-
-    // Méthode pour charger le Niveau 3
-    private static void chargerNiveau3(CellMachineUI ui) {
-        Grid grid = new Grid(11, 11);
-        ui.setGrid(grid);
-        grid.definirZoneJoueur(5, 9, 0, 4);
-
-        grid.addCell(new Cell(CellType.PUSH_RIGHT, 7, 4, 0, grid), 7, 4);
-        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 7, 3, 0, grid), 7, 3);
-        grid.addCell(new Cell(CellType.MOVE, 9, 3, 0, grid), 9, 3);
-        grid.addCell(new Cell(CellType.ENEMY, 7, 9, 0, grid), 7, 9);
-    }
-
-    // Méthode pour charger le Niveau 4
-    private static void chargerNiveau4(CellMachineUI ui) {
-        Grid grid = new Grid(8, 8);
-        ui.setGrid(grid);
-        grid.definirZoneJoueur(1, 4, 1, 5);
-
-        grid.addCell(new Cell(CellType.PUSH_RIGHT, 2, 2, 0, grid), 2, 2);
-        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 5, 5, 0, grid), 5, 5);
-        grid.addCell(new Cell(CellType.MOVE, 3, 5, 0, grid), 3, 5);
-        grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
-    }
-
-    // Méthode pour charger le Niveau 5
-    private static void chargerNiveau5(CellMachineUI ui) {
-        Grid grid = new Grid(8, 10);
-        ui.setGrid(grid);
-        grid.definirZoneJoueur(0, 4, 0, 5);
-
-        grid.addCell(new Cell(CellType.PUSH_RIGHT, 3, 5, 0, grid), 3, 5);
-        grid.addCell(new Cell(CellType.SPINNER_DIRECT, 3, 6, 0, grid), 3, 6);
-        grid.addCell(new Cell(CellType.MOVE, 3, 4, 0, grid), 3, 4);
-        grid.addCell(new Cell(CellType.ENEMY, 7, 7, 0, grid), 7, 7);
-    }
-    
-}
-
-

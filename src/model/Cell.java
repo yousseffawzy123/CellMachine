@@ -72,7 +72,7 @@ public class Cell {
 
     //check si une cellule peut etre déplacée
     public boolean isMovable() {
-        return type == CellType.MOVE || type == CellType.PUSH || type == CellType.PUSH_RIGHT || type == CellType.PUSH_LEFT 
+        return type == CellType.MOVE || type == CellType.PUSH || type == CellType.PUSH
         || type == CellType.SLIDE || type == CellType.DIRECTIONAL || type == CellType.GENERATOR 
         || type == CellType.SPINNER_DIRECT;
     }

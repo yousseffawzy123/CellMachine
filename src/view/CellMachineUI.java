@@ -1,73 +1,68 @@
 package view;
 
-import model.Game;
-import model.Grid;
+import controller.LevelLoader;
 import model.Cell;
 import model.CellType;
-
-import controller.LevelLoader;
-
-
+import model.Grid;
+import javax.imageio.ImageIO;
+import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionListener;
-import java.io.File;
+import java.awt.event.*;
+import java.awt.geom.AffineTransform;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import javax.imageio.ImageIO;
-import javax.swing.*;
-import java.awt.geom.AffineTransform;
+
+
+import java.io.File;
+import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.util.EnumMap;
+import java.util.Map;
 
-import java.awt.event.ActionEvent;
-
+import java.util.Arrays;
+import java.util.Comparator;
 
 public class CellMachineUI extends JFrame {
-    private Game game;
+    public static final int CELL_SIZE = 50;
+
     private CardLayout cardLayout;
-    private JPanel mainPanel;
-    private JPanel gamePanel;
+    private JPanel mainPanel, gamePanel;
     private Grid grid;
-    private Cell selectedCell = null;
+    private Map<CellType, Image> cellImages;
+    private Cell selectedCell;
     private int originalX, originalY;
     private JButton goButton;
     private Timer gameTimer;
 
-    // Map pour stocker les images des cellules
-    private Map<CellType, Image> cellImages;
-
     public CellMachineUI() {
-        setTitle("Cell Machine");
-        setSize(800, 600);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        super("Cell Machine");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setSize(900, 700);
         setLocationRelativeTo(null);
 
-        grid = new Grid(10, 10); // Créer la grille
         loadCellImages();
 
         cardLayout = new CardLayout();
         mainPanel = new JPanel(cardLayout);
 
-        // Charger les images des différentes cellules
-        loadCellImages();
-
-        // Menu principal
+        // === MENU PRINCIPAL ===
         JPanel menuPanel = new JPanel();
         menuPanel.setLayout(new BoxLayout(menuPanel, BoxLayout.Y_AXIS));
-
-        JButton playButton = new JButton("Play");
-        JButton quitButton = new JButton("Quit");
-
-        playButton.addActionListener(e -> afficherSelectionNiveau());
-        quitButton.addActionListener(e -> System.exit(0));
-
-        menuPanel.add(playButton);
-        menuPanel.add(quitButton);
-
-        // Ajouter le menu au mainPanel
+        JButton playBtn   = new JButton("Play");
+        JButton editorBtn = new JButton("Éditeur");
+        JButton quitBtn   = new JButton("Quit");
+        playBtn.addActionListener(e -> afficherSelectionNiveau());
+        editorBtn.addActionListener(e -> cardLayout.show(mainPanel, "Editor"));
+        quitBtn.addActionListener(e -> System.exit(0));
+        menuPanel.add(playBtn);
+        menuPanel.add(editorBtn);
+        menuPanel.add(quitBtn);
         mainPanel.add(menuPanel, "Menu");
 
-        // Initialisation du panneau de jeu
+        // === PANNEAU DE JEU ===
+        grid = new Grid(10, 10);
         gamePanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -75,204 +70,222 @@ public class CellMachineUI extends JFrame {
                 drawGrid(g);
             }
         };
-        gamePanel.setPreferredSize(new Dimension(800, 600));
+        gamePanel.setPreferredSize(new Dimension(grid.getWidth()*CELL_SIZE,
+                                                 grid.getHeight()*CELL_SIZE));
         gamePanel.setLayout(null);
-
-        // Ajout des écouteurs de souris pour déplacer les cellules
         addMouseListeners();
-
-        // Ajouter le panneau de jeu au mainPanel
         mainPanel.add(gamePanel, "Game");
 
-        // Ajouter le mainPanel à la fenêtre
-        add(mainPanel);
-        cardLayout.show(mainPanel, "Menu"); // Afficher l'écran du menu au début
-    }
+        // === PANNEAU ÉDITEUR (carte "Editor") ===
+        mainPanel.add(new EditorPanel(this,
+                                      grid.getWidth(),
+                                      grid.getHeight()),
+                      "Editor");
 
-    public Grid getGrid() {
-        return grid;
+        setContentPane(mainPanel);
+        cardLayout.show(mainPanel, "Menu");
     }
-
+    // Revient à l’écran principal (Menu) depuis l’éditeur 
+    public void showMenu() {
+        cardLayout.show(mainPanel, "Menu");
+    }
+    // permet à LevelLoader de remplacer la grille
     public void setGrid(Grid newGrid) {
         this.grid = newGrid;
     }
 
-    // Méthode pour afficher les boutons de sélection de niveau
-    private void afficherSelectionNiveau() {
+    // utilisé par l’éditeur pour dessiner n’importe quelle Grid
+    public void drawGridOn(Graphics g, Grid gr) {
+        Graphics2D g2 = (Graphics2D) g;
+        for (int i = 0; i < gr.getWidth(); i++) {
+            for (int j = 0; j < gr.getHeight(); j++) {
+                int x = i * CELL_SIZE, y = j * CELL_SIZE;
+                // zone joueur ou non
+                if ( gr.isInZone(i, j) ) {
+                    g2.setColor(Color.LIGHT_GRAY);
+                } else {
+                    g2.setColor(Color.DARK_GRAY);
+                } 
+                g2.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+                g2.setColor(Color.BLACK);
+                g2.drawRect(x, y, CELL_SIZE, CELL_SIZE);
 
+                // sprite
+                
+                Cell c = gr.getCell(i, j);
+                if (c != null) {
+                    Image img = cellImages.get(c.getType());
+                    if (img != null) {
+                        AffineTransform old = g2.getTransform();
+                        g2.rotate(Math.toRadians(c.getOrientation()),
+                                  x + CELL_SIZE/2.0, y + CELL_SIZE/2.0);
+                        g2.drawImage(img, x, y, CELL_SIZE, CELL_SIZE, null);
+                        g2.setTransform(old);
+                    }
+                }
+            }
+        }
+    }
+
+    // dessine la grille « active »
+    private void drawGrid(Graphics g) {
+        drawGridOn(g, grid);
+    }
+
+    // accès direct aux sprites pour l’éditeur
+    public Image getCellImage(CellType type) {
+        return cellImages.get(type);
+    }
+
+
+    /** utilitaire privé pour charger et redimensionner vos sprites */
+    private Image loadSprite(String fileName) {
+        try {
+            File f = new File("src/Images/" + fileName);
+            if (!f.exists()) throw new IOException("Fichier introuvable");
+            return ImageIO.read(f)
+                        .getScaledInstance(CELL_SIZE, CELL_SIZE, Image.SCALE_SMOOTH);
+        } catch (IOException e) {
+            // fallback : placeholder gris
+            BufferedImage buf = new BufferedImage(
+                CELL_SIZE, CELL_SIZE, BufferedImage.TYPE_INT_ARGB
+            );
+            Graphics2D g2 = buf.createGraphics();
+            g2.setColor(Color.DARK_GRAY);
+            g2.fillRect(0, 0, CELL_SIZE, CELL_SIZE);
+            g2.dispose();
+            return buf;
+        }
+    }
+
+
+    // chargement des images une seule fois
+    private void loadCellImages() {
+        cellImages = new EnumMap<>(CellType.class);
+    
+        // Pour chaque type, on fournit explicitement son fichier
+        cellImages.put(CellType.MOVE,            loadSprite("move.png"));
+        cellImages.put(CellType.PUSH,            loadSprite("push.png"));
+        cellImages.put(CellType.SLIDE,           loadSprite("slide.png"));
+        cellImages.put(CellType.DIRECTIONAL,     loadSprite("directional.png"));
+        cellImages.put(CellType.WALL,            loadSprite("wall.png"));
+        cellImages.put(CellType.ENEMY,           loadSprite("enemy.png"));
+        cellImages.put(CellType.TRASH,           loadSprite("trash.png"));
+        cellImages.put(CellType.SPINNER_DIRECT,  loadSprite("spinner_direct.png"));
+        cellImages.put(CellType.SPINNER_INDIRECT,loadSprite("spinner_indirect.png"));
+        cellImages.put(CellType.GENERATOR,       loadSprite("generator.png"));
+    }
+
+    // écran de sélection de niveau
+    private void afficherSelectionNiveau() {
         JPanel levelPanel = new JPanel(null);
         levelPanel.setPreferredSize(new Dimension(800, 600));
-
-        for (int i = 1; i <= 5; i++) {
-            int numeroNiveau = i;
-            JButton boutonNiveau = new JButton("Niv " + i);
-            boutonNiveau.setBounds(100 + (i - 1) * 120, 250, 80, 30);
-            boutonNiveau.addActionListener(e -> {
-                    int lvl = Integer.parseInt(((JButton)e.getSource()).getText().split(" ")[1]);
-                    LevelLoader.loadLevel(this, lvl);
-                });
-            levelPanel.add(boutonNiveau);
+    
+        File dir = new File("levels");
+        File[] files = dir.listFiles((d, name) -> name.matches("level\\d+\\.txt"));
+    
+        // on trie par numéro de niveau
+        Arrays.sort(files, Comparator.comparingInt(f ->
+            Integer.parseInt(f.getName().replaceAll("\\D", ""))
+        ));
+    
+        for (int idx = 0; idx < files.length; idx++) {
+            String name = files[idx].getName();             // ex "level6.txt"
+            int lvl = Integer.parseInt(name.replaceAll("\\D", ""));
+            JButton bouton = new JButton("Niv " + lvl);
+            bouton.setBounds(100 + idx * 120, 250, 80, 30);
+            bouton.addActionListener(e ->
+                LevelLoader.loadLevel(this, lvl)
+            );
+            levelPanel.add(bouton);
         }
-
+    
         mainPanel.add(levelPanel, "Levels");
         cardLayout.show(mainPanel, "Levels");
         mainPanel.revalidate();
         mainPanel.repaint();
     }
 
+    // ajout du bouton Go et passage à la carte "Game"
     public void addPlayButton() {
         if (goButton == null) {
             goButton = new JButton("Go");
-            goButton.setBounds(350, 500, 100, 40);
+            goButton.setBounds(350,
+                grid.getHeight()*CELL_SIZE + 10,
+                100, 40
+            );
             goButton.addActionListener(e -> playGame());
             gamePanel.add(goButton);
         }
-
         cardLayout.show(mainPanel, "Game");
         mainPanel.revalidate();
         mainPanel.repaint();
     }
 
-    // Exécute les actions du jeu
-    public void playGame() {
-        System.out.println("Démarrage du jeu !");
-
-        // Si le timer n'a pas été créé ou a été stoppé, on le recrée
+    // exécution en boucle
+    private void playGame() {
         if (gameTimer == null) {
-            gameTimer = new Timer(1000, new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    grid.executerToutesLesActions();
-                    gamePanel.repaint();
-                    System.out.println("Cycle exécuté !");
-            
-                    // Vérifier la fin du jeu
-                    if (isGameOver()) {
-                        gameTimer.stop();
-                        JOptionPane.showMessageDialog(CellMachineUI.this, "🎉 Victoire ! Tous les ennemis ont été détruits !");
-                    }
+            gameTimer = new Timer(500, e -> {
+                grid.executerToutesLesActions();
+                gamePanel.repaint();
+                if (isGameOver()) {
+                    gameTimer.stop();
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "🎉 Victoire !",
+                        "Félicitations",
+                        JOptionPane.INFORMATION_MESSAGE
+                    );
                 }
             });
         }
-        
-        // Démarrer le timer
         gameTimer.start();
     }
+
     private boolean isGameOver() {
-        for (int i = 0; i < grid.getWidth(); i++) {
-            for (int j = 0; j < grid.getHeight(); j++) {
-                Cell cell = grid.getCell(i, j);
-                if (cell != null && cell.getType() == CellType.ENEMY) {
+        for (int i = 0; i < grid.getWidth(); i++)
+            for (int j = 0; j < grid.getHeight(); j++)
+                if (grid.getCell(i, j) != null
+                 && grid.getCell(i, j).getType() == CellType.ENEMY)
                     return false;
-                }
-            }
-        }
         return true;
     }
 
+    // déplacer les cellules déjà posées
     private void addMouseListeners() {
-        gamePanel.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mousePressed(java.awt.event.MouseEvent e) {
-                int cellX = e.getX() / 50;
-                int cellY = e.getY() / 50;
-
-                selectedCell = grid.getCell(cellX, cellY);
+        gamePanel.addMouseListener(new MouseAdapter() {
+            @Override public void mousePressed(MouseEvent e) {
+                int x = e.getX() / CELL_SIZE, y = e.getY() / CELL_SIZE;
+                selectedCell = grid.getCell(x, y);
                 if (selectedCell != null) {
-                    originalX = cellX;
-                    originalY = cellY;
-                    System.out.println("Cellule sélectionnée en (" + cellX + "," + cellY + ")");
+                    originalX = x;
+                    originalY = y;
                 }
             }
         });
-
-        gamePanel.addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
-            @Override
-            public void mouseDragged(java.awt.event.MouseEvent e) {
+        gamePanel.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override public void mouseDragged(MouseEvent e) {
                 if (selectedCell != null) {
-                    int newX = e.getX() / 50;
-                    int newY = e.getY() / 50;
-
-                    if (grid.isValidPosition(newX, newY) && grid.getCell(newX, newY) == null) {
-                        if (newX >= grid.getZoneJoueurXdebut() && newX <= grid.getZoneJoueurXfin() &&
-                            newY >= grid.getZoneJoueurYdebut() && newY <= grid.getZoneJoueurYfin() &&
-                            grid.ZoneJoueur(selectedCell)) {
-                            
-                            grid.moveCell(originalX, originalY, newX, newY);
-                            originalX = newX;
-                            originalY = newY;
-                            gamePanel.repaint();
-                        }
+                    int x = e.getX()/CELL_SIZE, y = e.getY()/CELL_SIZE;
+                    if (grid.isValidPosition(x,y)
+                     && grid.getCell(x,y)==null
+                     && grid.ZoneJoueur(selectedCell)) {
+                        grid.moveCell(
+                            originalX, originalY,
+                            x, y
+                        );
+                        originalX = x;
+                        originalY = y;
+                        gamePanel.repaint();
                     }
                 }
             }
         });
-    }
-
-    private void loadCellImages() {
-        cellImages = new HashMap<>();
-        cellImages.put(CellType.MOVE, loadImage("src/Images/mover.png"));
-        cellImages.put(CellType.SPINNER_DIRECT, loadImage("src/Images/spinner.png"));
-        cellImages.put(CellType.PUSH_RIGHT, loadImage("src/Images/push.png"));
-        cellImages.put(CellType.ENEMY, loadImage("src/Images/enemy.png"));
-    }
-
-    private Image loadImage(String path) {
-        try {
-            File imageFile = new File(path);
-            if (!imageFile.exists()) {
-                System.out.println("Image not found at: " + imageFile.getAbsolutePath());
-                return null;
-            }
-            return ImageIO.read(imageFile);
-        } catch (IOException e) {
-            System.out.println("Error loading image: " + path);
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-    private void drawGrid(Graphics g) {
-        final int CELL_SIZE = 50;
-        Graphics2D g2d = (Graphics2D) g;
-        for (int x = 0; x < grid.getWidth(); x++) {
-            for (int y = 0; y < grid.getHeight(); y++) {
-                // Fond de la cellule : zone du joueur en clair, le reste en foncé
-                if (x >= grid.getZoneJoueurXdebut() && x <= grid.getZoneJoueurXfin() &&
-                    y >= grid.getZoneJoueurYdebut() && y <= grid.getZoneJoueurYfin()) {
-                    g2d.setColor(Color.LIGHT_GRAY);
-                } else {
-                    g2d.setColor(Color.DARK_GRAY);
-                }
-                g2d.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
-                g2d.setColor(Color.white);
-                g2d.drawRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE);
-    
-                Cell cell = grid.getCell(x, y);
-                if (cell != null) {
-                    Image image = cellImages.get(cell.getType());
-                    if (image != null) {
-                        // Appliquer une transformation pour la rotation autour du centre de la cellule
-                        int centerX = x * CELL_SIZE + CELL_SIZE / 2;
-                        int centerY = y * CELL_SIZE + CELL_SIZE / 2;
-                        AffineTransform old = g2d.getTransform();
-                        g2d.rotate(Math.toRadians(cell.getOrientation()), centerX, centerY);
-                        g2d.drawImage(image, x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE, null);
-                        g2d.setTransform(old);
-                    } else {
-                        g2d.setColor(Color.RED);
-                        g2d.fillRect(x * CELL_SIZE + 5, y * CELL_SIZE + 5, CELL_SIZE - 10, CELL_SIZE - 10);
-                    }
-                }
-            }
-        }
     }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            CellMachineUI ui = new CellMachineUI();
-            ui.setVisible(true);
-            System.out.println("UI Launched Successfully");
+            new CellMachineUI().setVisible(true);
         });
     }
 }

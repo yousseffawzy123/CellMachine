@@ -35,4 +35,13 @@ Rapport 13/03/2025 :
         - Implémentation de l'algorithme Spinner
 2) Youssef + Sofienne + Mohamed : - On a commencé l'implémentation graphique
                                   - Déplacement des cellules sur le Grid 
-        
+
+
+Rapport 05/05/2025 : 
+
+1) Youssef : fix le boutton GO et le bien placer 
+2) Mohamad : fix les algos des spinner et des pushers + change l'algo de move 
+3) Sofiane : interaction cellule avec ennemie + debugg move 
+4) Léo : debugg le générateur 
+5) Said : message de victoire + refaire l'architecture MVC + commencer l'éditeur 
+

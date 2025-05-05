@@ -57,6 +57,11 @@ public class Grid {
         return !ZoneJoueur(cell);
     }
 
+    public boolean isInZone(int i, int j) {
+        return i >= ZoneJoueurXdebut && i <= ZoneJoueurXfin
+            && j >= ZoneJoueurYdebut && j <= ZoneJoueurYfin;
+    }
+
     public boolean isValidPosition(int i , int j ){
         return i >= 0 && i < board.length && j >= 0 && j < board[0].length ;
     }
@@ -127,12 +132,15 @@ public class Grid {
         int weight = 0;
     
         for (int i = 0; i < segment.length; i++) {
-            if (segment[i] != null) {
-                if (segment[i].getType() == CellType.PUSH_LEFT) weight--;   // '<'
-                if (segment[i].getType() == CellType.PUSH_RIGHT) weight++;  // '>'
+           if (segment[i] != null && segment[i].getType() == CellType.PUSH) {
+                // On considère l'orientation du PUSH pour effet 'gauche' ou 'droite'
+                int ori = segment[i].getOrientation();
+                if (ori == 180) weight--;    // sens gauche
+                else if (ori ==   0) weight++; // sens droite
             }
-            weights[i] = weight;
+           weights[i] = weight;
         }
+            
         return weights;
     }
 

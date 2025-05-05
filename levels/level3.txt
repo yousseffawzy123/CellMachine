@@ -1,0 +1,6 @@
+GRID 11 11
+ZONE 5 9 0 4
+CELL PUSH           7 4 0
+CELL SPINNER_DIRECT 7 3 0
+CELL MOVE           9 3 0
+CELL ENEMY          7 9 0
