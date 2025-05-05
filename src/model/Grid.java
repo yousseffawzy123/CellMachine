@@ -1,6 +1,8 @@
 package model;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Grid {
     public Cell[][] board; //grille 2D
@@ -32,10 +34,23 @@ public class Grid {
         this.ZoneJoueurYfin = FinY;
     }
 
+    public int getZoneJoueurXdebut() { 
+        return ZoneJoueurXdebut; 
+    }
+    public int getZoneJoueurXfin()   { 
+        return ZoneJoueurXfin; 
+    }
+    public int getZoneJoueurYdebut() { 
+        return ZoneJoueurYdebut;
+     }
+    public int getZoneJoueurYfin()   { 
+        return ZoneJoueurYfin; 
+    }
+
     public boolean ZoneJoueur(Cell cell) {
-        int i = cell.getI();
-        int j = cell.getJ();
-        return i >= ZoneJoueurXdebut && i <= ZoneJoueurXfin && j >= ZoneJoueurYdebut && j <= ZoneJoueurYfin;
+        int x = cell.getI();
+        int y = cell.getJ();
+        return x >= ZoneJoueurXdebut && x <= ZoneJoueurXfin && y >= ZoneJoueurYdebut && y <= ZoneJoueurYfin;
     }
 
     public boolean ZoneEnemie(Cell cell) {
@@ -58,7 +73,7 @@ public class Grid {
             board[i][j] = null;
         }
     }
-
+    
     /** Retourne un tableau contenant les cellules adjacentes à une cellule donnée */
     public Cell[] getCellAdjacente(Cell a) {
         Cell[] t = new Cell[4];
@@ -85,8 +100,11 @@ public class Grid {
  
     public void moveCell(int i, int j, int newI, int newJ) {
         if (isValidPosition(newI, newJ) && board[i][j] != null && board[i][j].isMovable()) {
-            board[newI][newJ] = board[i][j];
-            board[i][j] = null;
+            Cell cell = board[i][j];
+            board[newI][newJ] = cell; // Déplace la cellule dans la grille
+            board[i][j] = null; // Vide l'ancienne position
+            cell.setI(newI); // Met à jour la position interne de la cellule
+            cell.setJ(newJ);
         }
     }
 
@@ -120,30 +138,43 @@ public class Grid {
 
     //applique l'algorithme de déplacement
     public void processMovements(Axes axis) {
-        int width = board.length;
-        int height = board[0].length;
-    
-        for (int fixed = 0; fixed < (axis == Axes.HORIZONTAL ? height : width); fixed++) {
-            List<Cell> segment = new ArrayList<>();
-            List<Integer> positions = new ArrayList<>();
-    
-            for (int variable = 0; variable < (axis == Axes.HORIZONTAL ? width : height); variable++) {
-                int i = fixed + axis.di() * variable;
-                int j = fixed + axis.dj() * variable;
-    
-                if (board[i][j] != null && board[i][j].isMovable()) {
-                    segment.add(board[i][j]);
-                    positions.add(variable);
-                } else {
-                    if (!segment.isEmpty()) {
-                        moveSegment(segment, positions, fixed, axis);
+        if(axis == Axes.HORIZONTAL) {
+            // Pour chaque ligne (i fixe) et colonne variable
+            for (int i = 0; i < getWidth(); i++) {
+                List<Cell> segment = new ArrayList<>();
+                List<Integer> positions = new ArrayList<>();
+                for (int j = 0; j < getHeight(); j++) {
+                    if (getCell(i, j) != null && getCell(i, j).isMovable()) {
+                        segment.add(getCell(i, j));
+                        positions.add(j);
+                    } else if (!segment.isEmpty()) {
+                        moveSegment(segment, positions, i, axis);
                         segment.clear();
                         positions.clear();
                     }
                 }
+                if (!segment.isEmpty()) {
+                    moveSegment(segment, positions, i, axis);
+                }
             }
-            if (!segment.isEmpty()) {
-                moveSegment(segment, positions, fixed, axis);
+        } else { // Axe vertical
+            // Pour chaque colonne (j fixe) et ligne variable
+            for (int j = 0; j < getHeight(); j++) {
+                List<Cell> segment = new ArrayList<>();
+                List<Integer> positions = new ArrayList<>();
+                for (int i = 0; i < getWidth(); i++) {
+                    if (getCell(i, j) != null && getCell(i, j).isMovable()) {
+                        segment.add(getCell(i, j));
+                        positions.add(i);
+                    } else if (!segment.isEmpty()) {
+                        moveSegment(segment, positions, j, axis);
+                        segment.clear();
+                        positions.clear();
+                    }
+                }
+                if (!segment.isEmpty()) {
+                    moveSegment(segment, positions, j, axis);
+                }
             }
         }
     }
@@ -151,67 +182,84 @@ public class Grid {
     //déplace les cellules 
     private void moveSegment(List<Cell> segment, List<Integer> positions, int fixed, Axes axis) {
         int[] weights = computeWeights(segment.toArray(new Cell[0]));
-    
-        // (Cas a) Trouver le plus grand préfixe négatif
-        int x;
-        for (x = 0; x < weights.length; x++) {
-            if (weights[x] < 0) break;
+        
+        // Cas pour un déplacement négatif (vers la gauche pour horizontal ou vers le haut pour vertical)
+        int index = 0;
+        for (; index < weights.length; index++) {
+            if (weights[index] < 0) {
+                break;
+            }
         }
-    
-        if (x < weights.length) {  // Déplacement vers la gauche ou le haut
-            for (int y = 0; y <= x; y++) {
-                int variable = positions.get(y);
-                int newVar = variable - 1;
-    
-                int i = fixed + axis.di() * newVar;
-                int j = fixed + axis.dj() * newVar;
-    
-                if (isValidPosition(i, j) && board[i][j] == null) {
-                    board[i][j] = board[fixed + axis.di() * variable][fixed + axis.dj() * variable];
-                    board[fixed + axis.di() * variable][fixed + axis.dj() * variable] = null;
+        if (index < weights.length) {  // Au moins un élément à déplacer vers la gauche/haut
+            for (int posIndex = 0; posIndex <= index; posIndex++) {
+                int pos = positions.get(posIndex);
+                int newPos = pos - 1;
+                if (axis == Axes.HORIZONTAL) {
+                    // Pour l'axe horizontal, fixed représente la ligne, et newPos la colonne
+                    if (isValidPosition(fixed, newPos) && board[fixed][newPos] == null) {
+                        Cell cell = board[fixed][pos];
+                        board[fixed][newPos] = cell;
+                        board[fixed][pos] = null;
+                        cell.setJ(newPos);  // MAJ de la colonne de la cellule
+                    }
+                } else {  
+                    // Pour l'axe vertical, fixed représente la colonne, et newPos la ligne
+                    if (isValidPosition(newPos, fixed) && board[newPos][fixed] == null) {
+                        Cell cell = board[pos][fixed];
+                        board[newPos][fixed] = cell;
+                        board[pos][fixed] = null;
+                        cell.setI(newPos);  // MAJ de la ligne de la cellule
+                    }
                 }
             }
             return;
         }
-    
-        // (Cas c) Trouver le plus grand préfixe de poids nul
+        
+        // Cas pour un déplacement positif (vers la droite pour horizontal ou vers le bas pour vertical)
         int lastZeroIndex = -1;
-        for (x = 0; x < weights.length; x++) {
-            if (weights[x] == 0) lastZeroIndex = x;
+        for (index = 0; index < weights.length; index++) {
+            if (weights[index] == 0) {
+                lastZeroIndex = index;
+            }
         }
-    
-        if (lastZeroIndex == weights.length - 1) return; // (Cas b) Rien ne bouge
-    
-        // Déplacement vers la droite ou le bas
-        for (int y = lastZeroIndex + 1; y < weights.length; y++) {
-            int variable = positions.get(y);
-            int newVar = variable + 1;
-    
-            int i = fixed + axis.di() * newVar;
-            int j = fixed + axis.dj() * newVar;
-    
-            if (isValidPosition(i, j) && board[i][j] == null) {
-                board[i][j] = board[fixed + axis.di() * variable][fixed + axis.dj() * variable];
-                board[fixed + axis.di() * variable][fixed + axis.dj() * variable] = null;
+        if (lastZeroIndex == weights.length - 1) {
+            return; // Rien à déplacer
+        }
+        for (int posIndex = lastZeroIndex + 1; posIndex < weights.length; posIndex++) {
+            int pos = positions.get(posIndex);
+            int newPos = pos + 1;
+            if (axis == Axes.HORIZONTAL) {
+                // Pour l'axe horizontal : fixed est la ligne, newPos est la nouvelle colonne
+                if (isValidPosition(fixed, newPos) && board[fixed][newPos] == null) {
+                    Cell cell = board[fixed][pos];
+                    board[fixed][newPos] = cell;
+                    board[fixed][pos] = null;
+                    cell.setJ(newPos);  // MAJ de la colonne
+                }
+            } else {
+                // Pour l'axe vertical : fixed est la colonne, newPos est la nouvelle ligne
+                if (isValidPosition(newPos, fixed) && board[newPos][fixed] == null) {
+                    Cell cell = board[pos][fixed];
+                    board[newPos][fixed] = cell;
+                    board[pos][fixed] = null;
+                    cell.setI(newPos);  // MAJ de la ligne
+                }
             }
         }
     }
-
     //l'algorithme de Spinner 
     public void processSpinners() {
+        // Map pour stocker, pour chaque cellule, l'incrément de rotation à appliquer
+        Map<Cell, Integer> rotationMap = new HashMap<>();
+    
+        // Parcours et calcul de l'incrément de rotation
         for (int i = 0; i < board.length; i++) {
             for (int j = 0; j < board[0].length; j++) {
                 Cell cell = board[i][j];
-                
-                //vérifier que la cellule n'est pas un spinner lui-même
                 if (cell != null && cell.getType() != CellType.SPINNER_DIRECT && cell.getType() != CellType.SPINNER_INDIRECT) {
-                    
-                    //récupérer les cellules adjacentes
                     Cell[] adjacentCells = getCellAdjacente(cell);
                     int directCount = 0;
                     int indirectCount = 0;
-    
-                    //compter les spinners directs et indirects autour de la cellule
                     for (Cell adj : adjacentCells) {
                         if (adj != null) {
                             if (adj.getType() == CellType.SPINNER_DIRECT) {
@@ -221,17 +269,26 @@ public class Grid {
                             }
                         }
                     }
-    
-                    //calcul de l'effet du spinner
                     int totalSpinners = directCount + indirectCount;
+                    int rotationChange = 0;
                     if (totalSpinners == 1 || totalSpinners == 3) {
-                        cell.rotate(indirectCount > directCount ? -90 : 90);
+                        rotationChange = (indirectCount > directCount) ? -90 : 90;
                     } else if (totalSpinners == 2) {
-                        cell.rotate(180);
+                        rotationChange = 180;
                     }
-                    //si 4 spinners, aucune rotation
+                    if (rotationChange != 0) {
+                        rotationMap.put(cell, rotationChange);
+                    }
                 }
             }
+        }
+    
+        // Appliquer la rotation à chaque cellule concernée une seule fois
+        for (Map.Entry<Cell, Integer> entry : rotationMap.entrySet()) {
+            Cell cell = entry.getKey();
+            int rotationChange = entry.getValue();
+            cell.rotate(rotationChange);
+            System.out.println("Rotation de " + rotationChange + "° appliquée à la cellule à (" + cell.getI() + ", " + cell.getJ() + ")");
         }
     }
 
@@ -339,19 +396,24 @@ public class Grid {
             }
         }
     }
-   public void executerToutesLesActions() {
-    for (int x = 0; x < width; x++) {
-        for (int y = 0; y < height; y++) {
-            Cell cell = getCell(x, y);
-            if (cell != null) {
-                // Appeler l'action selon le type de cellule
-                cell.executerAction();  
+    public void executerToutesLesActions() {
+        // Création d'un snapshot des cellules présentes au début du cycle
+        List<Cell> initialCells = new ArrayList<>();
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                Cell c = board[x][y];
+                if (c != null) {
+                    initialCells.add(c);
+                }
+            }
+        }
+        // Exécuter l'action de chaque cellule du snapshot une seule fois
+        for (Cell c : initialCells) {
+            if (c != null && c.getBoard() == this) {
+                c.executerAction();
             }
         }
     }
+    
 }
 
-    
-    
-    
-}
