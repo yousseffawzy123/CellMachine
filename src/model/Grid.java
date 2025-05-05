@@ -34,6 +34,19 @@ public class Grid {
         this.ZoneJoueurYfin = FinY;
     }
 
+    public int getZoneJoueurXdebut() { 
+        return ZoneJoueurXdebut; 
+    }
+    public int getZoneJoueurXfin()   { 
+        return ZoneJoueurXfin; 
+    }
+    public int getZoneJoueurYdebut() { 
+        return ZoneJoueurYdebut;
+     }
+    public int getZoneJoueurYfin()   { 
+        return ZoneJoueurYfin; 
+    }
+
     public boolean ZoneJoueur(Cell cell) {
         int x = cell.getI();
         int y = cell.getJ();
