@@ -57,6 +57,11 @@ public class Grid {
         return !ZoneJoueur(cell);
     }
 
+    public boolean isInZone(int i, int j) {
+        return i >= ZoneJoueurXdebut && i <= ZoneJoueurXfin
+            && j >= ZoneJoueurYdebut && j <= ZoneJoueurYfin;
+    }
+
     public boolean isValidPosition(int i , int j ){
         return i >= 0 && i < board.length && j >= 0 && j < board[0].length ;
     }
@@ -68,16 +73,11 @@ public class Grid {
         return null;
     }
 
-    public void removeCell(int i, int j) {
-        if (isValidPosition(i, j)) {
-            System.out.println("Suppression de la cellule à (" + i + ", " + j + ")");
-            board[i][j] = null;  // Supprime la cellule de la grille
-        } else {
-            System.out.println("Position invalide pour suppression à (" + i + ", " + j + ")");
+    public void removeCell(int i , int j ){
+        if(isValidPosition(i,j)){
+            board[i][j] = null;
         }
     }
-    
-    
     
     /** Retourne un tableau contenant les cellules adjacentes à une cellule donnée */
     public Cell[] getCellAdjacente(Cell a) {
@@ -132,12 +132,15 @@ public class Grid {
         int weight = 0;
     
         for (int i = 0; i < segment.length; i++) {
-            if (segment[i] != null) {
-                if (segment[i].getType() == CellType.PUSH_LEFT) weight--;   // '<'
-                if (segment[i].getType() == CellType.PUSH_RIGHT) weight++;  // '>'
+           if (segment[i] != null && segment[i].getType() == CellType.PUSH) {
+                // On considère l'orientation du PUSH pour effet 'gauche' ou 'droite'
+                int ori = segment[i].getOrientation();
+                if (ori == 180) weight--;    // sens gauche
+                else if (ori ==   0) weight++; // sens droite
             }
-            weights[i] = weight;
+           weights[i] = weight;
         }
+            
         return weights;
     }
 
@@ -187,15 +190,14 @@ public class Grid {
     //déplace les cellules 
     private void moveSegment(List<Cell> segment, List<Integer> positions, int fixed, Axes axis) {
         int[] weights = computeWeights(segment.toArray(new Cell[0]));
-        int index = 0;
-    
+        
         // Cas pour un déplacement négatif (vers la gauche pour horizontal ou vers le haut pour vertical)
+        int index = 0;
         for (; index < weights.length; index++) {
             if (weights[index] < 0) {
                 break;
             }
         }
-    
         if (index < weights.length) {  // Au moins un élément à déplacer vers la gauche/haut
             for (int posIndex = 0; posIndex <= index; posIndex++) {
                 int pos = positions.get(posIndex);
@@ -253,7 +255,6 @@ public class Grid {
             }
         }
     }
-    
     //l'algorithme de Spinner 
     public void processSpinners() {
         // Map pour stocker, pour chaque cellule, l'incrément de rotation à appliquer
@@ -307,7 +308,7 @@ public class Grid {
         Cell cellDroite = null;
         switch (orientation){
             case 0 :
-                cellDroite = a.getBoard().getCellAdjacente(a)[0];//On recupere la cellule à droite en fonction de l'orientation
+                cellDroite = a.getBoard().getCellAdjacente(a)[0];//On recupere la cellule à droite en fonction de l'orintation
                 break;
             case 90 :
                 cellDroite = a.getBoard().getCellAdjacente(a)[3];
@@ -321,6 +322,8 @@ public class Grid {
                 cellDroite = a.getBoard().getCellAdjacente(a)[2];
                 indiceOrientation=2;
                 break;
+            default :
+                break;
         }
         int taille = 0; //compteur taille du segment droit
         while(cellDroite!=null){
@@ -332,14 +335,13 @@ public class Grid {
         for(int i=0;i<taille;i++){
             segmentDroit[i]=cellDroite;
             cellDroite=cellDroite.getBoard().getCellAdjacente(cellDroite)[indiceOrientation];
-            System.out.println("Segment"+i+"type"+segmentDroit[i].getType());
         }
         return segmentDroit;
     }
 
     public boolean segmentIsMovable(Cell[] segment){
         for(int i=0;i<segment.length;i++){
-            if ((segment[i].isMovable()) || (segment[i].getType()==CellType.DIRECTIONAL)&&(segment[i].getOrientation()==0)){
+            if ((segment[i].isMovable()) || (segment[i].getType()==CellType.DIRECTIONAL)&&(segment[i].getOrientation()==90)){
                 return true;
             }
         }
@@ -348,7 +350,6 @@ public class Grid {
 
     public void deplacerSegment(Cell[] segment){
         int orientation = segment[0].getOrientation();
-        System.out.println("GenerateurOrientation ="+orientation);
         for(int i=segment.length-1;i>=0;i--){
             switch(orientation){
                 case 0:
@@ -414,7 +415,6 @@ public class Grid {
                 }
             }
         }
-    
         // Exécuter l'action de chaque cellule du snapshot une seule fois
         for (Cell c : initialCells) {
             if (c != null && c.getBoard() == this) {
@@ -422,8 +422,6 @@ public class Grid {
             }
         }
     }
-    
-    
     
 }
 
