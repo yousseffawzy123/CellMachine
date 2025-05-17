@@ -216,7 +216,6 @@ public class CellMachineUI extends JFrame {
         // Chargement de l'image de fond déjà utilisée
         ImageIcon backgroundImage = new ImageIcon("src/Images/background.jpeg");
         
-    
         // Panel avec image de fond
         JPanel levelPanel = new JPanel() {
             @Override
@@ -232,6 +231,7 @@ public class CellMachineUI extends JFrame {
         titleLabel.setForeground(Color.BLACK);
         titleLabel.setBounds(0, 50, 800, 50);
         levelPanel.add(titleLabel);
+        
         // Chargement et tri des fichiers de niveau
         File dir = new File("levels");
         File[] files = dir.listFiles((d, name) -> name.matches("level\\d+\\.txt"));
@@ -241,14 +241,32 @@ public class CellMachineUI extends JFrame {
                 Integer.parseInt(f.getName().replaceAll("\\D", ""))
             ));
     
+            // Configuration pour l'affichage des niveaux
+            final int NIVEAUX_PAR_LIGNE = 5;
+            final int MAX_NIVEAUX = 20; // Nombre maximum de niveaux à afficher
+            final int BUTTON_WIDTH = 100;
+            final int BUTTON_HEIGHT = 40;
+            final int HORIZONTAL_GAP = 20;
+            final int VERTICAL_GAP = 20;
+            final int START_X = 100;
+            final int START_Y = 150;
+    
             // Création des boutons de niveau
-            for (int idx = 0; idx < files.length; idx++) {
+            int displayedLevels = Math.min(files.length, MAX_NIVEAUX);
+            for (int idx = 0; idx < displayedLevels; idx++) {
                 String name = files[idx].getName();
                 int lvl = Integer.parseInt(name.replaceAll("\\D", ""));
                 JButton bouton = createStyledMenuButton("Niv " + lvl, e ->
                     LevelLoader.loadLevel(this, lvl)
                 );
-                bouton.setBounds(100 + idx * 120, 250, 100, 40);
+                
+                // Calcul de la position du bouton (5 par ligne)
+                int row = idx / NIVEAUX_PAR_LIGNE;
+                int col = idx % NIVEAUX_PAR_LIGNE;
+                int x = START_X + col * (BUTTON_WIDTH + HORIZONTAL_GAP);
+                int y = START_Y + row * (BUTTON_HEIGHT + VERTICAL_GAP);
+                
+                bouton.setBounds(x, y, BUTTON_WIDTH, BUTTON_HEIGHT);
                 bouton.setFont(new Font("Arial", Font.BOLD, 16));
                 levelPanel.add(bouton);
             }
