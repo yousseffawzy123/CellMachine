@@ -284,17 +284,25 @@ public class CellMachineUI extends JFrame {
     }
     
 
-    // ajout du bouton Go et passage à la carte "Game"
+    // ajout du bouton Go, du bouton Retour et passage à la carte "Game"
     public void addPlayButton() {
-        if (goButton == null) {
-            goButton = new JButton("Go");
-            goButton.setBounds(350,
-                grid.getHeight()*CELL_SIZE + 10,
-                100, 40
-            );
-            goButton.addActionListener(e -> playGame());
-            gamePanel.add(goButton);
-        }
+        // Nettoyage des boutons existants pour éviter les doublons
+        gamePanel.removeAll();
+        
+        // Ajout du bouton Go
+        goButton = new JButton("Go");
+        goButton.setBounds(350,
+            grid.getHeight()*CELL_SIZE + 10,
+            100, 40
+        );
+        goButton.addActionListener(e -> playGame());
+        gamePanel.add(goButton);
+        
+        // Ajout du bouton Retour (à droite de l'écran)
+        JButton backButton = createStyledMenuButton("Retour", e -> afficherSelectionNiveau());
+        backButton.setBounds(660, 20, 120, 40);
+        gamePanel.add(backButton);
+        
         cardLayout.show(mainPanel, "Game");
         mainPanel.revalidate();
         mainPanel.repaint();
