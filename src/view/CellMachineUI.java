@@ -57,7 +57,7 @@ public class CellMachineUI extends JFrame {
         // === TITRE EN HAUT ===
         JLabel titleLabel = new JLabel("Cell Machine", SwingConstants.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 36));
-        titleLabel.setForeground(Color.DARK_GRAY);
+        titleLabel.setForeground(Color.BLACK);
         titleLabel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
         menuPanel.add(titleLabel, BorderLayout.NORTH);
     
@@ -212,35 +212,59 @@ public class CellMachineUI extends JFrame {
         cellImages.put(CellType.GENERATOR,       loadSprite("generator.png"));
     }
 
-    // écran de sélection de niveau
     private void afficherSelectionNiveau() {
-        JPanel levelPanel = new JPanel(null);
-        levelPanel.setPreferredSize(new Dimension(800, 600));
+        // Chargement de l'image de fond déjà utilisée
+        ImageIcon backgroundImage = new ImageIcon("src/Images/background.jpeg");
+        
     
+        // Panel avec image de fond
+        JPanel levelPanel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                g.drawImage(backgroundImage.getImage(), 0, 0, getWidth(), getHeight(), this);
+            }
+        };
+        levelPanel.setLayout(null); // Positionnement absolu pour les boutons
+        levelPanel.setPreferredSize(new Dimension(800, 600));
+        JLabel titleLabel = new JLabel("Choisir un niveau", SwingConstants.CENTER); 
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 36));
+        titleLabel.setForeground(Color.BLACK);
+        titleLabel.setBounds(0, 50, 800, 50);
+        levelPanel.add(titleLabel);
+        // Chargement et tri des fichiers de niveau
         File dir = new File("levels");
         File[] files = dir.listFiles((d, name) -> name.matches("level\\d+\\.txt"));
     
-        // on trie par numéro de niveau
-        Arrays.sort(files, Comparator.comparingInt(f ->
-            Integer.parseInt(f.getName().replaceAll("\\D", ""))
-        ));
+        if (files != null) {
+            Arrays.sort(files, Comparator.comparingInt(f ->
+                Integer.parseInt(f.getName().replaceAll("\\D", ""))
+            ));
     
-        for (int idx = 0; idx < files.length; idx++) {
-            String name = files[idx].getName();             // ex "level6.txt"
-            int lvl = Integer.parseInt(name.replaceAll("\\D", ""));
-            JButton bouton = new JButton("Niv " + lvl);
-            bouton.setBounds(100 + idx * 120, 250, 80, 30);
-            bouton.addActionListener(e ->
-                LevelLoader.loadLevel(this, lvl)
-            );
-            levelPanel.add(bouton);
+            // Création des boutons de niveau
+            for (int idx = 0; idx < files.length; idx++) {
+                String name = files[idx].getName();
+                int lvl = Integer.parseInt(name.replaceAll("\\D", ""));
+                JButton bouton = createStyledMenuButton("Niv " + lvl, e ->
+                    LevelLoader.loadLevel(this, lvl)
+                );
+                bouton.setBounds(100 + idx * 120, 250, 100, 40);
+                bouton.setFont(new Font("Arial", Font.BOLD, 16));
+                levelPanel.add(bouton);
+            }
         }
+    
+        // Bouton retour au menu
+        JButton retour = createStyledMenuButton("Retour", e -> cardLayout.show(mainPanel, "Menu"));
+        retour.setBounds(20, 20, 120, 40);
+        levelPanel.add(retour);
     
         mainPanel.add(levelPanel, "Levels");
         cardLayout.show(mainPanel, "Levels");
         mainPanel.revalidate();
         mainPanel.repaint();
     }
+    
 
     // ajout du bouton Go et passage à la carte "Game"
     public void addPlayButton() {
