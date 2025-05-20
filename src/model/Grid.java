@@ -27,6 +27,10 @@ public class Grid {
         return this.width;
     }
 
+    
+    
+    
+
     public void definirZoneJoueur(int DebutX, int FinX, int DebutY, int FinY) {
         this.ZoneJoueurXdebut = DebutX;
         this.ZoneJoueurXfin = FinX;
@@ -72,6 +76,11 @@ public class Grid {
         }
         return null;
     }
+    public void setCell(int i, int j, Cell c) {
+            if (isValidPosition(i, j)) {
+                board[i][j] = c;
+            }
+        }
 
     public void removeCell(int i , int j ){
         if(isValidPosition(i,j)){
@@ -302,108 +311,61 @@ public class Grid {
 
     //Generateur
 
-    public Cell[] getSegmentDroit(Cell a){
-        int orientation = a.getOrientation();
-        int indiceOrientation=0; //indice dans le tableau de cellule adjacente en fonction de l'orientation : 0 si orientation à 0 degré
-        Cell cellDroite = null;
-        switch (orientation){
-            case 0 :
-                cellDroite = a.getBoard().getCellAdjacente(a)[0];//On recupere la cellule à droite en fonction de l'orintation
-                break;
-            case 90 :
-                cellDroite = a.getBoard().getCellAdjacente(a)[3];
-                indiceOrientation=3;
-                break;
-            case 180 : 
-                cellDroite = a.getBoard().getCellAdjacente(a)[1];
-                indiceOrientation=1;
-                break;
-            case 270 :
-                cellDroite = a.getBoard().getCellAdjacente(a)[2];
-                indiceOrientation=2;
-                break;
-            default :
-                break;
+    public void generationCell(Cell generator) {
+        int i = generator.getI();
+        int j = generator.getJ();
+        int dx = 0, dy = 0;
+    
+        switch (generator.getOrientation()) {
+            case 0 -> dx = 1;    // droite
+            case 90 -> dy = 1;   // bas
+            case 180 -> dx = -1; // gauche
+            case 270 -> dy = -1; // haut
         }
-        int taille = 0; //compteur taille du segment droit
-        while(cellDroite!=null){
-            taille+=1;
-            cellDroite=cellDroite.getBoard().getCellAdjacente(cellDroite)[indiceOrientation];//On passe a la cellule suivante
+    
+        int frontX = i + dx;
+        int frontY = j + dy;
+        int backX = i - dx;
+        int backY = j - dy;
+    
+        //Vérifie qu’il y a bien une cellule derrière
+        if (!isValidPosition(backX, backY)) return;
+        Cell toCopy = getCell(backX, backY);
+        if (toCopy == null) return;
+    
+        // Liste les cellules à décaler$
+        List<Cell> ligne = new ArrayList<>();
+        int x = frontX, y = frontY;
+        while (isValidPosition(x, y) && getCell(x, y) != null) {
+            ligne.add(getCell(x, y));
+            x += dx;
+            y += dy;
         }
-        cellDroite = a.getBoard().getCellAdjacente(a)[indiceOrientation];//On se remet à la première cellule
-        Cell[] segmentDroit=new Cell[taille];
-        for(int i=0;i<taille;i++){
-            segmentDroit[i]=cellDroite;
-            cellDroite=cellDroite.getBoard().getCellAdjacente(cellDroite)[indiceOrientation];
+    
+        //Vérifie que la dernière case est libre
+        if (!isValidPosition(x, y) || getCell(x, y) != null) return;
+    
+        //Décale les cellules vers l'avant
+        for (int k = ligne.size() - 1; k >= 0; k--) {
+            Cell cell = ligne.get(k);
+            int fromX = cell.getI();
+            int fromY = cell.getJ();
+            int toX = fromX + dx;
+            int toY = fromY + dy;
+    
+            setCell(toX, toY, cell);
+            cell.setI(toX);
+            cell.setJ(toY);
+            setCell(fromX, fromY, null);
         }
-        return segmentDroit;
+    
+        //Crée une copie de la cellule
+        Cell copie = new Cell(toCopy.getType(), frontX, frontY, toCopy.getOrientation(), this);
+        setCell(frontX, frontY, copie);
     }
-
-    public boolean segmentIsMovable(Cell[] segment){
-        for(int i=0;i<segment.length;i++){
-            if ((segment[i].isMovable()) || (segment[i].getType()==CellType.DIRECTIONAL)&&(segment[i].getOrientation()==90)){
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public void deplacerSegment(Cell[] segment){
-        int orientation = segment[0].getOrientation();
-        for(int i=segment.length-1;i>=0;i--){
-            switch(orientation){
-                case 0:
-                    if(isValidPosition(segment[i].getI()+1, segment[i].getJ())){
-                        segment[i].move(1,0); //On se decale de 1 vers la droite en partant de la fin du segment
-                    }
-                    break;
-                case 90 : 
-                    if(isValidPosition(segment[i].getI(), segment[i].getJ()+1)){
-                        segment[i].move(0,1); //On se decale de 1 vers le bas en partant de la fin du segment
-                    }
-                    break;
-                case 180 :
-                    if(isValidPosition(segment[i].getI()-1, segment[i].getJ())){
-                        segment[i].move(-1,0); //On se decale de 1 vers la gauche en partant de la fin du segment
-                    }
-                    break;
-                case 270 :
-                    if(isValidPosition(segment[i].getI(), segment[i].getJ()-1)){
-                        segment[i].move(0,-1); //On se decale de 1 vers la droite en partant de la fin du segment
-                    }
-                    break;
-            }
-        }
-    }
-
-
-    public void generationCell(Cell a){
-        Grid b = a.getBoard();
-        int orientation=a.getOrientation();
-        Cell[] segmentDroit=b.getSegmentDroit(a);
-        Cell cellGauche=null;
-        if (segmentIsMovable(segmentDroit)){
-            b.deplacerSegment(segmentDroit);
-            switch(orientation){
-                case 0 :
-                    cellGauche=b.getCellAdjacente(a)[1];//Cellule a gauche
-                    b.addCell(new Cell(cellGauche.getType(), a.getI()+1, a.getJ(), cellGauche.getOrientation(), a.getBoard()), a.getI()+1, a.getJ());//On rajoute la cellule de gauche a droite du generateur
-                    break;
-                case 90 : 
-                    cellGauche=b.getCellAdjacente(a)[2];//Cellule en haut
-                    b.addCell(new Cell(cellGauche.getType(), a.getI(), a.getJ()+1, cellGauche.getOrientation(), a.getBoard()), a.getI(), a.getJ()+1);//On rajoute la cellule du haut en bas du generateur
-                    break;
-                case 180 : 
-                    cellGauche=b.getCellAdjacente(a)[0];//Cellule a droite
-                    b.addCell(new Cell(cellGauche.getType(), a.getI()-1, a.getJ(), cellGauche.getOrientation(), a.getBoard()), a.getI()-1, a.getJ());//On rajoute la cellule de droite a gauche du generateur
-                    break;
-                case 270 : 
-                    cellGauche=b.getCellAdjacente(a)[3];//Cellule en bas
-                    b.addCell(new Cell(cellGauche.getType(), a.getI(), a.getJ()-1, cellGauche.getOrientation(), a.getBoard()), a.getI(), a.getJ()-1);//On rajoute la cellule du bas en haut du generateur
-                    break;
-            }
-        }
-    }
+    
+    
+    
     public void executerToutesLesActions() {
         // Création d'un snapshot des cellules présentes au début du cycle
         List<Cell> initialCells = new ArrayList<>();
