@@ -314,54 +314,54 @@ public class Grid {
     public void generationCell(Cell generator) {
         int i = generator.getI();
         int j = generator.getJ();
-        int dx = 0, dy = 0;
+        int di = 0, dj = 0;
     
         switch (generator.getOrientation()) {
-            case 0 -> dx = 1;    // droite
-            case 90 -> dy = 1;   // bas
-            case 180 -> dx = -1; // gauche
-            case 270 -> dy = -1; // haut
+            case 0 -> di = 1;    // droite
+            case 90 -> dj = 1;   // bas
+            case 180 -> di = -1; // gauche
+            case 270 -> dj = -1; // haut
         }
     
-        int frontX = i + dx;
-        int frontY = j + dy;
-        int backX = i - dx;
-        int backY = j - dy;
+        int frontI = i + di;
+        int frontJ = j + dj;
+        int backI = i - di;
+        int backJ = j - dj;
     
         //Vérifie qu’il y a bien une cellule derrière
-        if (!isValidPosition(backX, backY)) return;
-        Cell toCopy = getCell(backX, backY);
+        if (!isValidPosition(backI, backJ)) return;
+        Cell toCopy = getCell(backI, backJ);
         if (toCopy == null) return;
     
         // Liste les cellules à décaler$
         List<Cell> ligne = new ArrayList<>();
-        int x = frontX, y = frontY;
-        while (isValidPosition(x, y) && getCell(x, y) != null) {
-            ligne.add(getCell(x, y));
-            x += dx;
-            y += dy;
+        int i = frontI, j = frontJ;
+        while (isValidPosition(i, j) && getCell(i, j) != null) {
+            ligne.add(getCell(i, j));
+            i += di;
+            j += dj;
         }
     
         //Vérifie que la dernière case est libre
-        if (!isValidPosition(x, y) || getCell(x, y) != null) return;
+        if (!isValidPosition(i, j) || getCell(i, j) != null) return;
     
         //Décale les cellules vers l'avant
         for (int k = ligne.size() - 1; k >= 0; k--) {
             Cell cell = ligne.get(k);
-            int fromX = cell.getI();
-            int fromY = cell.getJ();
-            int toX = fromX + dx;
-            int toY = fromY + dy;
+            int fromI = cell.getI();
+            int fromJ = cell.getJ();
+            int toJ = fromi + di;
+            int toJ = fromJ + dj;
     
-            setCell(toX, toY, cell);
-            cell.setI(toX);
-            cell.setJ(toY);
-            setCell(fromX, fromY, null);
+            setCell(toI, toJ, cell);
+            cell.setI(toI);
+            cell.setJ(toJ);
+            setCell(fromI, fromJ, null);
         }
     
         //Crée une copie de la cellule
-        Cell copie = new Cell(toCopy.getType(), frontX, frontY, toCopy.getOrientation(), this);
-        setCell(frontX, frontY, copie);
+        Cell copie = new Cell(toCopy.getType(), frontI, frontJ, toCopy.getOrientation(), this);
+        setCell(frontI, frontJ, copie);
     }
     
     
@@ -369,9 +369,9 @@ public class Grid {
     public void executerToutesLesActions() {
         // Création d'un snapshot des cellules présentes au début du cycle
         List<Cell> initialCells = new ArrayList<>();
-        for (int x = 0; x < width; x++) {
-            for (int y = 0; y < height; y++) {
-                Cell c = board[x][y];
+        for (int i = 0; i < width; i++) {
+            for (int j = 0; j < height; j++) {
+                Cell c = board[i][j];
                 if (c != null) {
                     initialCells.add(c);
                 }
