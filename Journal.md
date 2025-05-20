@@ -35,4 +35,17 @@ Rapport 13/03/2025 :
         - Implémentation de l'algorithme Spinner
 2) Youssef + Sofienne + Mohamed : - On a commencé l'implémentation graphique
                                   - Déplacement des cellules sur le Grid 
-        
+
+
+
+RÉSUMÉ : 
+
+ Youssef : l'interface graphique page de depart et l'affichage des niveaux les bouttons le boutton go et l'execution des cellule comportement des cellule trash et Enemy 
+
+ Said : l'affichage de grid , les algorithme des mover,  l'editeur et les sauvegarde des niveaux en fichier txt et l'enum Axes et a commencer l'algorithme et le comportement de la cellule spinner et la methode game Over
+
+ Mohamed : l'algorithmme des spinner et pusher le bougement des cellules dans les zone jouer les methodes drawgrid pour delimiter les zone joueur et ennemy
+
+ Sofiane : l'interaction les ennemy avec lea autres Cellules fixer le probleme de I et J  l'affichage des niveaux en plusieurs ligne les boutton retour dans les niveaux 
+
+ Leo : le comportement des cellule generateur et tous les methode qui aide a recuperer les cellules 

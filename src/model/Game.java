@@ -47,8 +47,15 @@ public void setOnUpdateCallback(Runnable callback) {
 
     // Méthode pour vérifier si le jeu est terminé
     private boolean isGameOver() {
-        //check si toutes les cellules ENEMY sont détruites
-        return false;  //À implémenter
+        for (int i = 0; i < grid.getWidth(); i++) {
+            for (int j = 0; j < grid.getHeight(); j++) {
+                Cell c = grid.getCell(i, j);
+                if (c != null && c.getType() == CellType.ENEMY) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     public static void main(String[] args) {

@@ -128,6 +128,11 @@ public class CellMachineUI extends JFrame {
     // permet à LevelLoader de remplacer la grille
     public void setGrid(Grid newGrid) {
         this.grid = newGrid;
+            // STOP le timer si un ancien niveau tournait encore
+        if (gameTimer != null && gameTimer.isRunning()) {
+            gameTimer.stop();
+        }
+        gameTimer = null;  // remettre à zéro pour éviter une reprise automatique
     }
 
     // utilisé par l’éditeur pour dessiner n’importe quelle Grid
