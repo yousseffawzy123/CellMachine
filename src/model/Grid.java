@@ -335,22 +335,22 @@ public class Grid {
     
         // Liste les cellules à décaler$
         List<Cell> ligne = new ArrayList<>();
-        int i = frontI, j = frontJ;
-        while (isValidPosition(i, j) && getCell(i, j) != null) {
-            ligne.add(getCell(i, j));
-            i += di;
-            j += dj;
+        int x = frontI, y = frontJ;
+        while (isValidPosition(x, y) && getCell(x, y) != null) {
+            ligne.add(getCell(x, y));
+            x += di;
+            y += dj;
         }
     
         //Vérifie que la dernière case est libre
-        if (!isValidPosition(i, j) || getCell(i, j) != null) return;
+        if (!isValidPosition(x, y) || getCell(x, y) != null) return;
     
         //Décale les cellules vers l'avant
         for (int k = ligne.size() - 1; k >= 0; k--) {
             Cell cell = ligne.get(k);
             int fromI = cell.getI();
             int fromJ = cell.getJ();
-            int toJ = fromi + di;
+            int toI = fromI + di;
             int toJ = fromJ + dj;
     
             setCell(toI, toJ, cell);
