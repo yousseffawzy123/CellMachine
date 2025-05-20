@@ -44,8 +44,8 @@ RÉSUMÉ :
 
  Said : l'affichage de grid , les algorithme des mover,  l'editeur et les sauvegarde des niveaux en fichier txt et l'enum Axes et a commencer l'algorithme et le comportement de la cellule spinner et la methode game Over
 
- Mohamed : l'algorithmme des spinner et pusher le bougement des cellules dans les zone jouer les methodes drawgrid pour delimiter les zone joueur et ennemy
+ Mohamed : Affichage des cellules dans le grid et l'algorithmme des spinner et pusher. Algorithme du deplacement des cellules dans les zone joueur. Creation des methodes pour delimiter les zone joueur et les zones ennemies.
 
- Sofiane : l'interaction les ennemy avec lea autres Cellules fixer le probleme de I et J  l'affichage des niveaux en plusieurs ligne les boutton retour dans les niveaux 
+ Sofiane : l'interaction les ennemy avec les autres Cellules fixer le probleme de I et J  l'affichage des niveaux en plusieurs ligne les boutton retour dans les niveaux 
 
  Leo : le comportement des cellule generateur et tous les methode qui aide a recuperer les cellules 
