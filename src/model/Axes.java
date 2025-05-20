@@ -21,3 +21,4 @@ public enum Axes {
         return dj[this.index]; //retourne le déplacement en y selon l'axe
     }
 }
+
