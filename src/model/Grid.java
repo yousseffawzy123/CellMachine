@@ -361,14 +361,15 @@ public class Grid {
     
         //Crée une copie de la cellule
         Cell copie = new Cell(toCopy.getType(), frontX, frontY, toCopy.getOrientation(), this);
+        copie.setJustGenerated(true);
         setCell(frontX, frontY, copie);
     }
     
     
     
     public void executerToutesLesActions() {
-        // Création d'un snapshot des cellules présentes au début du cycle
         List<Cell> initialCells = new ArrayList<>();
+    
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
                 Cell c = board[x][y];
@@ -377,13 +378,18 @@ public class Grid {
                 }
             }
         }
-        // Exécuter l'action de chaque cellule du snapshot une seule fois
+    
         for (Cell c : initialCells) {
             if (c != null && c.getBoard() == this) {
-                c.executerAction();
+                if (!c.isJustGenerated()) {
+                    c.executerAction();
+                } else {
+                    c.setJustGenerated(false); // Elle sera active au prochain cycle
+                }
             }
         }
     }
+    
     
 }
 

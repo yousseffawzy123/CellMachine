@@ -5,6 +5,7 @@ public class Cell {
     private int i, j;
     private int orientation;
     private Grid grid;
+    private Boolean justGenerated = false;
 
 
     public Cell(CellType type, int i, int j, int orientation, Grid grid) {
@@ -27,6 +28,15 @@ public class Cell {
     public int getOrientation() { return orientation; }
     public Grid getBoard(){
         return grid;
+    }
+
+    public boolean isJustGenerated(){
+        return justGenerated;
+    }
+
+    public void setJustGenerated(boolean val){
+        this.justGenerated=val;
+
     }
 
     public void move(int dx, int dy) {
